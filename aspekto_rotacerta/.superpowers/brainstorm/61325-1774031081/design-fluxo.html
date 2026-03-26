@@ -1,0 +1,138 @@
+<h2>Design — Seção 3: Fluxo de Telas e Navegação</h2>
+<p class="subtitle">Como o usuário navega pelo app — web e mobile juntos.</p>
+
+<div style="font-size:13px">
+
+  <!-- ONBOARDING / AUTH -->
+  <div style="margin-bottom:20px">
+    <div style="font-size:11px;color:#9e9b96;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">1. Entrada (unauthenticated)</div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <div style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.25);border-radius:8px;padding:8px 14px;color:#a78bfa;font-size:12px">🌐 Landing / Home</div>
+      <span style="color:#5e5c58">→</span>
+      <div style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.25);border-radius:8px;padding:8px 14px;color:#a78bfa;font-size:12px">🔐 Login / Cadastro</div>
+      <span style="color:#5e5c58">→</span>
+      <div style="background:rgba(200,169,110,.1);border:1px solid rgba(200,169,110,.3);border-radius:8px;padding:8px 14px;color:#c8a96e;font-size:12px;font-weight:500">📋 Dashboard (minhas viagens)</div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div style="margin-bottom:20px">
+    <div style="font-size:11px;color:#9e9b96;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">2. Dashboard — ponto central</div>
+    <div style="background:rgba(200,169,110,.06);border:1px solid rgba(200,169,110,.2);border-radius:10px;padding:14px">
+      <div style="color:#c8a96e;font-size:12px;font-weight:500;margin-bottom:10px">📋 Minhas Viagens</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div style="background:rgba(15,15,15,.5);border:1px dashed rgba(78,207,138,.3);border-radius:6px;padding:8px 12px;font-size:11px;color:#4ecf8a">+ Nova viagem</div>
+        <div style="background:rgba(15,15,15,.5);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:8px 12px;font-size:11px;color:#9e9b96">Card viagem 1</div>
+        <div style="background:rgba(15,15,15,.5);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:8px 12px;font-size:11px;color:#9e9b96">Card viagem 2</div>
+        <div style="background:rgba(15,15,15,.5);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:8px 12px;font-size:11px;color:#9e9b96">Card viagem 3</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOVA VIAGEM -->
+  <div style="margin-bottom:20px">
+    <div style="font-size:11px;color:#9e9b96;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">3. Criar nova viagem</div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <div style="background:rgba(78,207,138,.08);border:1px solid rgba(78,207,138,.25);border-radius:8px;padding:10px 14px">
+        <div style="color:#4ecf8a;font-size:11px;font-weight:600;margin-bottom:4px">Tela de escolha</div>
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <span style="background:rgba(200,169,110,.1);color:#c8a96e;padding:3px 8px;border-radius:5px;font-size:11px">✦ Pedir para IA</span>
+          <span style="background:rgba(74,158,255,.1);color:#4a9eff;padding:3px 8px;border-radius:5px;font-size:11px">✏ Montar eu mesmo</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="color:#5e5c58;font-size:11px">IA →</span>
+          <div style="background:rgba(200,169,110,.06);border:1px solid rgba(200,169,110,.2);border-radius:6px;padding:6px 12px;font-size:11px;color:#c8a96e">Chat: destino, datas, interesses, transporte</div>
+          <span style="color:#5e5c58">→</span>
+          <div style="background:rgba(200,169,110,.06);border:1px solid rgba(200,169,110,.2);border-radius:6px;padding:6px 12px;font-size:11px;color:#c8a96e">Preview do roteiro gerado</div>
+          <span style="color:#5e5c58">→</span>
+          <div style="background:rgba(200,169,110,.1);border:1px solid rgba(200,169,110,.3);border-radius:6px;padding:6px 12px;font-size:11px;color:#c8a96e;font-weight:500">✓ Abrir roteiro</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="color:#5e5c58;font-size:11px">Manual →</span>
+          <div style="background:rgba(74,158,255,.06);border:1px solid rgba(74,158,255,.2);border-radius:6px;padding:6px 12px;font-size:11px;color:#4a9eff">Nome, datas, cidades, moeda</div>
+          <span style="color:#5e5c58">→</span>
+          <div style="background:rgba(74,158,255,.1);border:1px solid rgba(74,158,255,.3);border-radius:6px;padding:6px 12px;font-size:11px;color:#4a9eff;font-weight:500">✓ Abrir roteiro vazio</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DENTRO DA VIAGEM -->
+  <div style="margin-bottom:20px">
+    <div style="font-size:11px;color:#9e9b96;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">4. Dentro de uma viagem — navegação por abas</div>
+    <div style="background:rgba(15,15,15,.5);border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden">
+
+      <!-- tab bar -->
+      <div style="display:flex;border-bottom:1px solid rgba(255,255,255,.08)">
+        <div style="flex:1;padding:10px 6px;text-align:center;font-size:11px;background:rgba(200,169,110,.08);border-bottom:2px solid #c8a96e;color:#c8a96e;font-weight:600">🗺 Roteiro</div>
+        <div style="flex:1;padding:10px 6px;text-align:center;font-size:11px;color:#5e5c58">✦ IA</div>
+        <div style="flex:1;padding:10px 6px;text-align:center;font-size:11px;color:#5e5c58">✈ Voos</div>
+        <div style="flex:1;padding:10px 6px;text-align:center;font-size:11px;color:#5e5c58">💰 Gastos</div>
+        <div style="flex:1;padding:10px 6px;text-align:center;font-size:11px;color:#5e5c58">📎 Docs</div>
+        <div style="flex:1;padding:10px 6px;text-align:center;font-size:11px;color:#5e5c58">📅 Calendário</div>
+        <div style="flex:1;padding:10px 6px;text-align:center;font-size:11px;color:#5e5c58">📤 Exportar</div>
+      </div>
+
+      <!-- conteúdo da aba roteiro expandido -->
+      <div style="padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div style="font-size:11px;color:#c8a96e;margin-bottom:8px;font-weight:500">Aba Roteiro — funcionalidades</div>
+          <div style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#9e9b96">
+            <div style="display:flex;align-items:center;gap:6px"><span style="color:#4ecf8a">✓</span> Abas por dia + visão geral</div>
+            <div style="display:flex;align-items:center;gap:6px"><span style="color:#4ecf8a">✓</span> Lista de paradas com horários editáveis</div>
+            <div style="display:flex;align-items:center;gap:6px"><span style="color:#4ecf8a">✓</span> Segmentos de transporte entre paradas</div>
+            <div style="display:flex;align-items:center;gap:6px"><span style="color:#4ecf8a">✓</span> Seletor de modal (metrô/ônibus/a pé/uber…)</div>
+            <div style="display:flex;align-items:center;gap:6px"><span style="color:#4ecf8a">✓</span> Mapa Google Maps ao lado (web) / abaixo (mobile)</div>
+            <div style="display:flex;align-items:center;gap:6px"><span style="color:#4ecf8a">✓</span> Buscar e adicionar paradas (Google Places)</div>
+            <div style="display:flex;align-items:center;gap:6px"><span style="color:#c8a96e">⭐</span> Resultados patrocinados na busca</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:#9e9b96;margin-bottom:8px;font-weight:500">Outras abas — resumo</div>
+          <div style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#9e9b96">
+            <div><span style="color:#c8a96e">✦ IA</span> — chat para ajustar roteiro, sugerir alternativas</div>
+            <div><span style="color:#a78bfa">✈ Voos</span> — importar, status real-time, buscar voos</div>
+            <div><span style="color:#ff6b6b">💰 Gastos</span> — lançamentos por categoria, dashboard</div>
+            <div><span style="color:#f472b6">📎 Docs</span> — upload passagens, ingressos, reservas</div>
+            <div><span style="color:#4a9eff">📅 Calendário</span> — visualização mensal com paradas</div>
+            <div><span style="color:#4ecf8a">📤 Exportar</span> — PDF, link, QR Code, Google Calendar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE vs WEB -->
+  <div>
+    <div style="font-size:11px;color:#9e9b96;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">5. Diferenças web × mobile</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="background:rgba(74,158,255,.06);border:1px solid rgba(74,158,255,.2);border-radius:8px;padding:12px">
+        <div style="color:#4a9eff;font-size:11px;font-weight:600;margin-bottom:8px">🌐 Web (Next.js)</div>
+        <div style="font-size:12px;color:#9e9b96;line-height:1.8">
+          Sidebar lateral para navegação entre viagens<br>
+          Mapa e roteiro lado a lado (split view)<br>
+          Melhor para planejar antes de viajar<br>
+          Exportar PDF direto no browser
+        </div>
+      </div>
+      <div style="background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.2);border-radius:8px;padding:12px">
+        <div style="color:#a78bfa;font-size:11px;font-weight:600;margin-bottom:8px">📱 Mobile (Expo)</div>
+        <div style="font-size:12px;color:#9e9b96;line-height:1.8">
+          Bottom tab bar para navegação principal<br>
+          Mapa em tela cheia com overlay do roteiro<br>
+          Notificações push para status de voo<br>
+          Câmera para escanear ingressos/passagens<br>
+          GPS para "próxima parada" em tempo real
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:20px;text-align:center;color:#9e9b96;font-size:13px">
+  O fluxo faz sentido? Alguma tela que falta ou algo que deveria funcionar diferente? Responda no terminal. ✓
+</div>

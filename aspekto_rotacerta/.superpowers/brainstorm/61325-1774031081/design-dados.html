@@ -1,0 +1,125 @@
+<h2>Design — Seção 2: Modelo de Dados</h2>
+<p class="subtitle">Como o banco PostgreSQL (Supabase) vai organizar os dados. Uma viagem contém tudo abaixo dela.</p>
+
+<div style="font-size:13px;line-height:1.6">
+
+  <!-- HIERARQUIA CENTRAL -->
+  <div style="margin-bottom:20px">
+    <div style="font-size:11px;color:#9e9b96;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Hierarquia principal</div>
+    <div style="display:flex;align-items:flex-start;gap:0">
+
+      <!-- users -->
+      <div style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.25);border-radius:8px;padding:12px 14px;min-width:130px">
+        <div style="color:#a78bfa;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">users</div>
+        <div style="color:#9e9b96;font-size:11px;line-height:1.8">
+          id<br>email<br>name<br>avatar_url<br>is_premium<br>created_at
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;padding:0 6px;margin-top:30px;color:#5e5c58">→</div>
+
+      <!-- trips -->
+      <div style="background:rgba(200,169,110,.08);border:1px solid rgba(200,169,110,.25);border-radius:8px;padding:12px 14px;min-width:150px">
+        <div style="color:#c8a96e;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">trips</div>
+        <div style="color:#9e9b96;font-size:11px;line-height:1.8">
+          id<br>user_id<br>title<br>start_date<br>end_date<br>transport_prefs<br>budget_total<br>currency<br>share_token<br>created_at
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;padding:0 6px;margin-top:20px;color:#5e5c58">
+        <span>→</span><span>→</span><span>→</span><span>→</span>
+      </div>
+
+      <!-- coluna filhos -->
+      <div style="display:flex;flex-direction:column;gap:8px">
+
+        <!-- trip_days -->
+        <div style="background:rgba(74,158,255,.08);border:1px solid rgba(74,158,255,.2);border-radius:8px;padding:10px 14px">
+          <div style="color:#4a9eff;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">trip_days</div>
+          <div style="color:#9e9b96;font-size:11px">id · trip_id · date · label · color · sort_order</div>
+        </div>
+
+        <!-- stops -->
+        <div style="background:rgba(78,207,138,.08);border:1px solid rgba(78,207,138,.2);border-radius:8px;padding:10px 14px">
+          <div style="color:#4ecf8a;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">stops</div>
+          <div style="color:#9e9b96;font-size:11px">id · day_id · place_id (Google) · name · lat/lng · arrival · duration · category · sort_order</div>
+        </div>
+
+        <!-- segments -->
+        <div style="background:rgba(255,170,85,.08);border:1px solid rgba(255,170,85,.2);border-radius:8px;padding:10px 14px">
+          <div style="color:#ffaa55;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">segments (transporte)</div>
+          <div style="color:#9e9b96;font-size:11px">id · from_stop_id · to_stop_id · mode · duration_min · distance_km · cost · line_ref</div>
+        </div>
+
+        <!-- flights -->
+        <div style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);border-radius:8px;padding:10px 14px">
+          <div style="color:#a78bfa;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">flights</div>
+          <div style="color:#9e9b96;font-size:11px">id · trip_id · flight_number · airline · origin · destination · departure · arrival · status · gate · terminal</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TABELAS DE SUPORTE -->
+  <div style="font-size:11px;color:#9e9b96;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Tabelas de suporte</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px">
+
+    <div style="background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.2);border-radius:8px;padding:12px">
+      <div style="color:#ff6b6b;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">expenses</div>
+      <div style="color:#9e9b96;font-size:11px;line-height:1.8">
+        id<br>trip_id<br>stop_id (opcional)<br>category<br>description<br>amount<br>currency<br>date<br>type (gasto/receita)
+      </div>
+    </div>
+
+    <div style="background:rgba(244,114,182,.08);border:1px solid rgba(244,114,182,.2);border-radius:8px;padding:12px">
+      <div style="color:#f472b6;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">documents</div>
+      <div style="color:#9e9b96;font-size:11px;line-height:1.8">
+        id<br>trip_id<br>stop_id / flight_id<br>type (ingresso/passagem/reserva)<br>name<br>storage_path<br>valid_date<br>amount
+      </div>
+    </div>
+
+    <div style="background:rgba(200,169,110,.06);border:1px solid rgba(200,169,110,.2);border-radius:8px;padding:12px">
+      <div style="color:#c8a96e;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">advertisers</div>
+      <div style="color:#9e9b96;font-size:11px;line-height:1.8">
+        id<br>place_id (Google)<br>name<br>category<br>budget_tier<br>active<br>contact_email<br>created_at
+      </div>
+    </div>
+
+    <div style="background:rgba(78,207,138,.06);border:1px solid rgba(78,207,138,.2);border-radius:8px;padding:12px">
+      <div style="color:#4ecf8a;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">trip_shares</div>
+      <div style="color:#9e9b96;font-size:11px;line-height:1.8">
+        id<br>trip_id<br>token (único)<br>permission (view/edit)<br>expires_at<br>created_at
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FLUXO DE DADOS CHAVE -->
+  <div style="background:rgba(15,15,15,.5);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:16px">
+    <div style="font-size:11px;color:#9e9b96;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Como os dados fluem na prática</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12px;color:#9e9b96">
+      <div>
+        <div style="color:#c8a96e;margin-bottom:6px;font-size:12px;font-weight:500">Usuário cria um roteiro manual:</div>
+        trip → trip_days (1 por dia) → stops (paradas do dia) → segments (transporte entre paradas, calculado via Google Directions)
+      </div>
+      <div>
+        <div style="color:#4a9eff;margin-bottom:6px;font-size:12px;font-weight:500">IA gera um roteiro:</div>
+        OpenAI recebe destino + datas + preferências → retorna JSON com stops + segments → salva diretamente nas mesmas tabelas
+      </div>
+      <div>
+        <div style="color:#a78bfa;margin-bottom:6px;font-size:12px;font-weight:500">Status de voo:</div>
+        Supabase Realtime monitora a tabela flights → AeroDataBox atualiza status a cada 5min via Edge Function → app recebe push automático
+      </div>
+      <div>
+        <div style="color:#c8a96e;margin-bottom:6px;font-size:12px;font-weight:500">Anúncio aparece na busca:</div>
+        Busca Google Places retorna resultados → app verifica advertisers por place_id → resultados patrocinados sobem para o topo com badge
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:20px;text-align:center;color:#9e9b96;font-size:13px">
+  Esse modelo de dados faz sentido? Responda no terminal para vermos as telas e o fluxo do usuário. ✓
+</div>

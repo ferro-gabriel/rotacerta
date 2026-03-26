@@ -1,0 +1,125 @@
+<h2>Design — Seção 4: Integrações e IA</h2>
+<p class="subtitle">Como cada API externa funciona dentro do RotaCerta.</p>
+
+<div style="font-size:13px;display:flex;flex-direction:column;gap:16px">
+
+  <!-- GOOGLE MAPS + PLACES -->
+  <div style="background:rgba(74,158,255,.06);border:1px solid rgba(74,158,255,.2);border-radius:10px;padding:16px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div style="width:32px;height:32px;background:rgba(74,158,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">🗺</div>
+      <div>
+        <div style="color:#4a9eff;font-weight:600">Google Maps Platform</div>
+        <div style="font-size:11px;color:#9e9b96">Maps JavaScript API + Places API + Directions API</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:10px">
+        <div style="font-size:11px;color:#4a9eff;margin-bottom:6px;font-weight:500">Maps JS API</div>
+        <div style="font-size:11px;color:#9e9b96;line-height:1.7">Renderiza o mapa interativo<br>Pins coloridos por dia<br>Rota traçada entre paradas<br>Modo visão geral multi-dia</div>
+      </div>
+      <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:10px">
+        <div style="font-size:11px;color:#4a9eff;margin-bottom:6px;font-weight:500">Places API</div>
+        <div style="font-size:11px;color:#9e9b96;line-height:1.7">Busca de atrações, restaurantes, hotéis<br>Fotos, avaliações, horários<br>Autocomplete no campo de busca<br>Anunciantes sobem via place_id</div>
+      </div>
+      <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:10px">
+        <div style="font-size:11px;color:#4a9eff;margin-bottom:6px;font-weight:500">Directions API</div>
+        <div style="font-size:11px;color:#9e9b96;line-height:1.7">Calcula rota entre paradas<br>Tempo e distância por modal<br>Opções: metrô, ônibus, a pé, carro<br>Atualiza segmentos automaticamente</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPENAI -->
+  <div style="background:rgba(200,169,110,.06);border:1px solid rgba(200,169,110,.2);border-radius:10px;padding:16px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div style="width:32px;height:32px;background:rgba(200,169,110,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">✦</div>
+      <div>
+        <div style="color:#c8a96e;font-weight:600">OpenAI GPT-4o</div>
+        <div style="font-size:11px;color:#9e9b96">Geração de roteiro e assistente de ajustes — roda via Supabase Edge Function</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div>
+        <div style="font-size:11px;color:#c8a96e;margin-bottom:8px;font-weight:500">Geração inicial do roteiro</div>
+        <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:10px;font-size:11px;color:#9e9b96;line-height:1.8">
+          Usuário informa: destino(s), datas, nº de pessoas, interesses (cultura, gastronomia, natureza…), modais aceitos, orçamento<br><br>
+          GPT-4o retorna JSON estruturado com days → stops → segments prontos para salvar direto no banco
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:#c8a96e;margin-bottom:8px;font-weight:500">Assistente de ajustes (chat)</div>
+        <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:10px;font-size:11px;color:#9e9b96;line-height:1.8">
+          "Troca o restaurante do dia 2 por algo vegetariano"<br>
+          "Adiciona um museu na manhã do dia 3"<br>
+          "Tô com as pernas cansadas, reduz as caminhadas"<br><br>
+          IA recebe o roteiro atual como contexto e devolve apenas o patch necessário
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:10px;background:rgba(200,169,110,.04);border:1px dashed rgba(200,169,110,.2);border-radius:6px;padding:10px;font-size:11px;color:#9e9b96">
+      <span style="color:#c8a96e">Custo estimado por roteiro gerado:</span> ~R$ 0,05–0,15 (GPT-4o é muito barato para JSON estruturado). Usuários free têm limite de X gerações/mês; premium ilimitado.
+    </div>
+  </div>
+
+  <!-- AERODATABOX -->
+  <div style="background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.2);border-radius:10px;padding:16px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div style="width:32px;height:32px;background:rgba(167,139,250,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">✈</div>
+      <div>
+        <div style="color:#a78bfa;font-weight:600">AeroDataBox</div>
+        <div style="font-size:11px;color:#9e9b96">Status de voos em tempo real — roda via Supabase Edge Function a cada 5 min</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:11px">
+      <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:10px;color:#9e9b96;line-height:1.7">
+        <div style="color:#a78bfa;margin-bottom:4px;font-weight:500">Importar voo</div>
+        Usuário digita número (ex: LA8084) → API retorna todos os dados do voo → salva na tabela flights
+      </div>
+      <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:10px;color:#9e9b96;line-height:1.7">
+        <div style="color:#a78bfa;margin-bottom:4px;font-weight:500">Status real-time</div>
+        Edge Function roda a cada 5 min para voos nas próximas 24h → atualiza status, gate, terminal
+      </div>
+      <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:10px;color:#9e9b96;line-height:1.7">
+        <div style="color:#a78bfa;margin-bottom:4px;font-weight:500">Alerta de atraso</div>
+        Supabase Realtime detecta mudança → push notification no mobile → ajusta horários do roteiro
+      </div>
+      <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:10px;color:#9e9b96;line-height:1.7">
+        <div style="color:#a78bfa;margin-bottom:4px;font-weight:500">Busca de voos</div>
+        Para quem ainda não comprou: lista opções com preços via Amadeus API (v2) ou link direto Google Flights
+      </div>
+    </div>
+  </div>
+
+  <!-- SISTEMA DE ANÚNCIOS -->
+  <div style="background:rgba(200,169,110,.06);border:1px solid rgba(200,169,110,.3);border-radius:10px;padding:16px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div style="width:32px;height:32px;background:rgba(200,169,110,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">⭐</div>
+      <div>
+        <div style="color:#c8a96e;font-weight:600">Sistema de Anúncios (v1 — simples)</div>
+        <div style="font-size:11px;color:#9e9b96">Gerenciado manualmente no Supabase. Sem painel por enquanto.</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px">
+      <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:12px;color:#9e9b96;line-height:1.8">
+        <div style="color:#c8a96e;font-size:11px;font-weight:500;margin-bottom:6px">Como funciona na busca</div>
+        1. Usuário busca "restaurante próximo ao Louvre"<br>
+        2. Google Places retorna resultados com place_id<br>
+        3. App consulta tabela advertisers por place_id<br>
+        4. Matches sobem pro topo com badge ⭐ Parceiro<br>
+        5. Clique no card registra impressão/clique
+      </div>
+      <div style="background:rgba(15,15,15,.4);border-radius:6px;padding:12px;color:#9e9b96;line-height:1.8">
+        <div style="color:#c8a96e;font-size:11px;font-weight:500;margin-bottom:6px">Cadastrar anunciante (v1)</div>
+        Você vai direto no Supabase Studio e insere:<br>
+        • place_id do Google do estabelecimento<br>
+        • nome, categoria, tier (bronze/prata/ouro)<br>
+        • active: true<br><br>
+        Pronto — no próximo carregamento já aparece como parceiro.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:20px;text-align:center;color:#9e9b96;font-size:13px">
+  Integrações fazem sentido? Se sim, estamos prontos para escrever o documento de spec completo. ✓
+</div>

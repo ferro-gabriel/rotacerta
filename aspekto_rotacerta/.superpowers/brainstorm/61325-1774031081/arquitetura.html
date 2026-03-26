@@ -1,0 +1,74 @@
+<h2>Qual arquitetura para o RotaCerta?</h2>
+<p class="subtitle">3 abordagens com trade-offs. Minha recomendação está marcada.</p>
+
+<div class="options">
+
+  <div class="option selected" data-choice="supabase" onclick="toggleSelect(this)" style="border-color:#4ecf8a">
+    <div class="letter" style="background:#4ecf8a;color:#0f0f0f">A ★</div>
+    <div class="content">
+      <h3>Next.js + Expo + Supabase <span style="font-size:12px;color:#4ecf8a;margin-left:8px">← Recomendado</span></h3>
+      <p style="margin-bottom:10px">Monorepo com <strong>Next.js</strong> (web) e <strong>React Native/Expo</strong> (mobile) compartilhando a mesma lógica. <strong>Supabase</strong> como backend completo: banco PostgreSQL, autenticação (Google + e-mail), armazenamento de arquivos e real-time para status de voo.</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:13px">
+        <div style="background:rgba(15,15,15,.4);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px">
+          <div style="font-size:10px;color:#9e9b96;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Web</div>
+          <div>Next.js 14 (App Router)</div>
+          <div style="color:#9e9b96;font-size:12px">Vercel — deploy automático</div>
+        </div>
+        <div style="background:rgba(15,15,15,.4);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px">
+          <div style="font-size:10px;color:#9e9b96;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Mobile</div>
+          <div>React Native + Expo</div>
+          <div style="color:#9e9b96;font-size:12px">iOS + Android sem Xcode/AS</div>
+        </div>
+        <div style="background:rgba(15,15,15,.4);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px">
+          <div style="font-size:10px;color:#9e9b96;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Backend</div>
+          <div>Supabase</div>
+          <div style="color:#9e9b96;font-size:12px">PostgreSQL + Auth + Storage</div>
+        </div>
+        <div style="background:rgba(15,15,15,.4);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px">
+          <div style="font-size:10px;color:#9e9b96;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">APIs externas</div>
+          <div>Google Maps + OpenAI</div>
+          <div style="color:#9e9b96;font-size:12px">AeroDataBox (voos)</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span style="background:rgba(78,207,138,.15);color:#4ecf8a;padding:3px 8px;border-radius:6px;font-size:12px">✓ 1 codebase compartilhado</span>
+        <span style="background:rgba(78,207,138,.15);color:#4ecf8a;padding:3px 8px;border-radius:6px;font-size:12px">✓ Real-time nativo</span>
+        <span style="background:rgba(78,207,138,.15);color:#4ecf8a;padding:3px 8px;border-radius:6px;font-size:12px">✓ Auth pronto</span>
+        <span style="background:rgba(78,207,138,.15);color:#4ecf8a;padding:3px 8px;border-radius:6px;font-size:12px">✓ Plano gratuito generoso</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="firebase" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Next.js + Expo + Firebase</h3>
+      <p style="margin-bottom:10px">Mesmo frontend, mas backend com <strong>Firebase</strong> (Firestore, Auth, Storage, Functions). Muito usado no mercado, ótima documentação, mas banco de dados NoSQL (menos flexível para dados relacionais como roteiros com múltiplas paradas e segmentos de transporte).</p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span style="background:rgba(78,207,138,.15);color:#4ecf8a;padding:3px 8px;border-radius:6px;font-size:12px">✓ Muito documentado</span>
+        <span style="background:rgba(255,170,85,.15);color:#ffaa55;padding:3px 8px;border-radius:6px;font-size:12px">~ NoSQL (consultas complexas)</span>
+        <span style="background:rgba(255,107,107,.15);color:#ff6b6b;padding:3px 8px;border-radius:6px;font-size:12px">✗ Fica caro com escala</span>
+        <span style="background:rgba(255,107,107,.15);color:#ff6b6b;padding:3px 8px;border-radius:6px;font-size:12px">✗ Vendor lock-in Google</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="php" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Next.js + Expo + PHP/MySQL (como Aspekto)</h3>
+      <p style="margin-bottom:10px">Backend em <strong>PHP REST API</strong> no mesmo DirectAdmin do Aspekto. Banco MySQL. Infraestrutura familiar, mas exige muito mais código manual para auth, storage e real-time que o Supabase já entrega pronto.</p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span style="background:rgba(78,207,138,.15);color:#4ecf8a;padding:3px 8px;border-radius:6px;font-size:12px">✓ Infra conhecida</span>
+        <span style="background:rgba(255,107,107,.15);color:#ff6b6b;padding:3px 8px;border-radius:6px;font-size:12px">✗ Muito mais código</span>
+        <span style="background:rgba(255,107,107,.15);color:#ff6b6b;padding:3px 8px;border-radius:6px;font-size:12px">✗ Real-time complexo</span>
+        <span style="background:rgba(255,107,107,.15);color:#ff6b6b;padding:3px 8px;border-radius:6px;font-size:12px">✗ Auth manual</span>
+      </div>
+    </div>
+  </div>
+
+</div>

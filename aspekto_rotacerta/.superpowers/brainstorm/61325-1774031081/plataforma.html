@@ -1,0 +1,43 @@
+<h2>Qual plataforma você quer construir primeiro?</h2>
+<p class="subtitle">Isso define stack, tempo de desenvolvimento e onde o usuário vai acessar o RotaCerta.</p>
+
+<div class="options">
+  <div class="option" data-choice="web" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Web App (navegador)</h3>
+      <p>Funciona em qualquer dispositivo via URL. Mais rápido de construir e lançar. Ideal para validar o produto primeiro. Pode virar PWA (ícone no celular) depois.</p>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <span style="background:rgba(78,207,138,.15);color:#4ecf8a;padding:3px 8px;border-radius:6px;font-size:12px">✓ Mais rápido</span>
+        <span style="background:rgba(78,207,138,.15);color:#4ecf8a;padding:3px 8px;border-radius:6px;font-size:12px">✓ 1 codebase</span>
+        <span style="background:rgba(255,170,85,.15);color:#ffaa55;padding:3px 8px;border-radius:6px;font-size:12px">~ Sem App Store</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="mobile" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>App Mobile (iOS + Android)</h3>
+      <p>Experiência nativa com acesso a GPS, notificações push, câmera para escanear documentos. Mas exige publicação nas lojas e ciclo de aprovação.</p>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <span style="background:rgba(78,207,138,.15);color:#4ecf8a;padding:3px 8px;border-radius:6px;font-size:12px">✓ GPS / push nativo</span>
+        <span style="background:rgba(255,107,107,.15);color:#ff6b6b;padding:3px 8px;border-radius:6px;font-size:12px">✗ Mais lento p/ lançar</span>
+        <span style="background:rgba(255,107,107,.15);color:#ff6b6b;padding:3px 8px;border-radius:6px;font-size:12px">✗ App Store review</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="both" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Web + Mobile (React Native / Next.js)</h3>
+      <p>Mesma lógica de negócio para web e mobile. Maior cobertura, mas também maior complexidade inicial. Faz sentido se o mobile for prioridade mas você quer lançar rápido.</p>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <span style="background:rgba(78,207,138,.15);color:#4ecf8a;padding:3px 8px;border-radius:6px;font-size:12px">✓ Máxima cobertura</span>
+        <span style="background:rgba(255,170,85,.15);color:#ffaa55;padding:3px 8px;border-radius:6px;font-size:12px">~ Mais complexo</span>
+        <span style="background:rgba(255,170,85,.15);color:#ffaa55;padding:3px 8px;border-radius:6px;font-size:12px">~ Mais custo</span>
+      </div>
+    </div>
+  </div>
+</div>

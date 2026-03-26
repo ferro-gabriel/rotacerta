@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx create-next-app@14 web --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --no-turbopack)",
+      "Bash(npm install:*)",
+      "Bash(cd:*)",
+      "Bash(npx tsc:*)",
+      "Bash(supabase --version)",
+      "Bash(brew install:*)",
+      "Bash(curl -fsSL https://raw.githubusercontent.com/supabase/cli/main/scripts/install.sh)",
+      "Bash(sh)"
+    ]
+  }
+}

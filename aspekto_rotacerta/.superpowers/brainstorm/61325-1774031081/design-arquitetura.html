@@ -1,0 +1,71 @@
+<h2>Design — Seção 1: Visão Geral da Arquitetura</h2>
+<p class="subtitle">Como as peças do RotaCerta se encaixam. Confirme se faz sentido antes de avançar.</p>
+
+<div style="font-family:monospace;font-size:13px;line-height:1.7;background:rgba(15,15,15,.6);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:24px;margin-bottom:24px">
+
+  <div style="color:#c8a96e;font-size:11px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px">MONOREPO — rotacerta/</div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px">
+
+    <div style="background:rgba(74,158,255,.08);border:1px solid rgba(74,158,255,.2);border-radius:8px;padding:14px">
+      <div style="color:#4a9eff;font-size:11px;font-weight:600;margin-bottom:8px">📦 apps/web</div>
+      <div style="color:#f0ede8;margin-bottom:4px">Next.js 14</div>
+      <div style="color:#9e9b96;font-size:12px">App Router + Server Components</div>
+      <div style="color:#9e9b96;font-size:12px">Tailwind CSS</div>
+      <div style="color:#9e9b96;font-size:12px">Deploy: Vercel</div>
+    </div>
+
+    <div style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);border-radius:8px;padding:14px">
+      <div style="color:#a78bfa;font-size:11px;font-weight:600;margin-bottom:8px">📱 apps/mobile</div>
+      <div style="color:#f0ede8;margin-bottom:4px">React Native + Expo</div>
+      <div style="color:#9e9b96;font-size:12px">Expo Router (file-based)</div>
+      <div style="color:#9e9b96;font-size:12px">NativeWind (Tailwind RN)</div>
+      <div style="color:#9e9b96;font-size:12px">Deploy: Expo EAS</div>
+    </div>
+
+    <div style="background:rgba(78,207,138,.08);border:1px solid rgba(78,207,138,.2);border-radius:8px;padding:14px">
+      <div style="color:#4ecf8a;font-size:11px;font-weight:600;margin-bottom:8px">🔧 packages/core</div>
+      <div style="color:#f0ede8;margin-bottom:4px">Lógica compartilhada</div>
+      <div style="color:#9e9b96;font-size:12px">Types TypeScript</div>
+      <div style="color:#9e9b96;font-size:12px">Hooks (useTrip, useFlights…)</div>
+      <div style="color:#9e9b96;font-size:12px">Componentes UI base</div>
+    </div>
+
+  </div>
+
+  <div style="text-align:center;color:#5e5c58;margin:4px 0">↕ todos consomem</div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+
+    <div style="background:rgba(200,169,110,.08);border:1px solid rgba(200,169,110,.2);border-radius:8px;padding:14px">
+      <div style="color:#c8a96e;font-size:11px;font-weight:600;margin-bottom:10px">☁ SUPABASE (Backend)</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#4ecf8a">●</span><span>PostgreSQL — viagens, paradas, gastos, docs</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#4a9eff">●</span><span>Auth — Google OAuth + e-mail/senha</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#a78bfa">●</span><span>Storage — ingressos, passagens (PDFs/fotos)</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#ffaa55">●</span><span>Realtime — status de voo ao vivo</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#ff6b6b">●</span><span>Edge Functions — IA + voos (server-side)</span></div>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:14px">
+      <div style="color:#f0ede8;font-size:11px;font-weight:600;margin-bottom:10px">🔌 APIs Externas</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#4a9eff">▸</span><span><strong>Google Maps</strong> — mapa, rota, distância</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#4a9eff">▸</span><span><strong>Google Places</strong> — busca de atrações, restaurantes, hotéis</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#c8a96e">▸</span><span><strong>OpenAI GPT-4o</strong> — geração de roteiro por IA</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#a78bfa">▸</span><span><strong>AeroDataBox</strong> — status de voos em tempo real</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div style="background:rgba(200,169,110,.06);border:1px solid rgba(200,169,110,.15);border-radius:10px;padding:16px;font-size:13px;color:#f0ede8">
+  <div style="color:#c8a96e;font-weight:600;margin-bottom:8px">💡 Por que monorepo?</div>
+  <div style="color:#9e9b96;line-height:1.6">Web e mobile compartilham os mesmos <strong style="color:#f0ede8">tipos TypeScript</strong>, <strong style="color:#f0ede8">hooks de dados</strong> e <strong style="color:#f0ede8">lógica de negócio</strong> via <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">packages/core</code>. Você muda a regra de cálculo de transporte uma vez e funciona nas duas plataformas. Menos bug, menos retrabalho.</div>
+</div>
+
+<div style="margin-top:20px;text-align:center;color:#9e9b96;font-size:13px">
+  Essa arquitetura faz sentido? Responda no terminal para avançarmos para o modelo de dados. ✓
+</div>

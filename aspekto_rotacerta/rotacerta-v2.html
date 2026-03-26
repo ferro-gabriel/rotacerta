@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RotaCerta v2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0f0f0f;--bg2:#161616;--bg3:#1e1e1e;--bg4:#252525;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f0ede8;--text2:#9e9b96;--text3:#5e5c58;
+  --accent:#c8a96e;--accent2:#e8c98e;
+  --blue:#4a9eff;--green:#4ecf8a;--red:#ff6b6b;--orange:#ffaa55;--purple:#a78bfa;--pink:#f472b6;
+  --d1:#4a9eff;--d2:#a78bfa;--d3:#4ecf8a;--d4:#ff6b6b;--d5:#ffaa55;
+  --serif:'DM Serif Display',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;
+  --r:10px;--r2:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;}
+input,select,button,textarea{font-family:var(--sans);}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* SIDEBAR */
+.sidebar{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.logo{padding:18px 16px 14px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);}
+.logo-mark{width:30px;height:30px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:16px;color:#1a1209;}
+.logo-name{font-family:var(--serif);font-size:17px;color:var(--text);}
+.logo-name span{color:var(--accent);}
+.trip-selector{padding:10px 12px;border-bottom:1px solid var(--border);}
+.ts-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.ts-current{display:flex;align-items:center;gap:6px;padding:7px 9px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:border-color .15s;}
+.ts-current:hover{border-color:var(--border2);}
+.ts-dest{font-size:12px;font-weight:500;color:var(--text);flex:1;}
+.ts-dates{font-size:10px;color:var(--text2);}
+.ts-cities{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap;}
+.ts-city{font-size:10px;padding:2px 6px;border-radius:5px;border:1px solid var(--border);color:var(--text2);}
+.ts-city.active{background:rgba(200,169,110,0.1);border-color:rgba(200,169,110,0.25);color:var(--accent);}
+.nav{padding:10px 8px;flex:1;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);cursor:pointer;color:var(--text2);font-size:13px;transition:all .12s;margin-bottom:1px;border:1px solid transparent;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:var(--bg3);color:var(--text);border-color:var(--border);}
+.nav-icon{width:16px;text-align:center;font-size:13px;}
+.nav-badge{margin-left:auto;background:var(--accent);color:#1a1209;font-size:9px;font-weight:500;padding:1px 5px;border-radius:6px;}
+.new-trip{margin:8px;padding:8px;background:none;border:1px dashed var(--border2);border-radius:var(--r);color:var(--text3);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;width:calc(100% - 16px);}
+.new-trip:hover{border-color:var(--accent);color:var(--accent);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:50px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0;}
+.tb-title{font-family:var(--serif);font-size:16px;color:var(--text);flex:1;}
+.tb-pill{padding:5px 11px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--border);background:none;color:var(--text2);transition:all .12s;}
+.tb-pill:hover{border-color:var(--border2);color:var(--text);}
+.tb-pill.active{background:var(--accent);border-color:var(--accent);color:#1a1209;font-weight:500;}
+.tb-btn{padding:6px 12px;background:var(--accent);color:#1a1209;border:none;border-radius:var(--r);font-size:11px;font-weight:500;cursor:pointer;transition:background .15s;}
+.tb-btn:hover{background:var(--accent2);}
+.content{flex:1;overflow:hidden;display:none;}
+.content.active{display:flex;}
+
+/* ═══ ROTEIRO ═══ */
+#screen-roteiro{flex-direction:row;}
+.rot-panel{width:330px;min-width:330px;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--bg2);}
+.rp-top{padding:12px 14px 0;}
+.rp-dest{font-family:var(--serif);font-size:18px;color:var(--text);}
+.rp-meta{font-size:11px;color:var(--text2);margin-top:2px;margin-bottom:10px;}
+.view-toggle{display:flex;gap:4px;margin-bottom:10px;}
+.vt{flex:1;padding:6px;border-radius:var(--r);border:1px solid var(--border);background:none;font-size:11px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .12s;text-align:center;}
+.vt.active{background:var(--accent);border-color:var(--accent);color:#1a1209;}
+.day-tabs{display:flex;gap:3px;padding:0 14px 10px;overflow-x:auto;border-bottom:1px solid var(--border);}
+.day-tabs::-webkit-scrollbar{display:none;}
+.dt{flex-shrink:0;padding:5px 10px;border-radius:20px;font-size:10px;font-weight:500;cursor:pointer;color:var(--text2);border:1px solid transparent;transition:all .12s;white-space:nowrap;}
+.dt:hover:not(.active){border-color:var(--border2);color:var(--text);}
+.day-list{flex:1;overflow-y:auto;}
+.dl{display:none;}.dl.visible{display:block;}
+.day-header{padding:8px 14px 2px;display:flex;align-items:center;gap:8px;}
+.dh-dot{width:8px;height:8px;border-radius:50%;}
+.dh-text{font-size:10px;color:var(--text3);}
+.depart-node{display:flex;align-items:center;gap:9px;padding:7px 14px;}
+.dn-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:1px solid;}
+.dn-name{font-size:12px;font-weight:500;}
+.dn-sub{font-size:10px;color:var(--text2);margin-top:1px;}
+.stop-item{display:flex;align-items:flex-start;gap:9px;padding:7px 14px;cursor:pointer;border-left:2px solid transparent;transition:all .12s;}
+.stop-item:hover{background:var(--bg3);}
+.stop-item.active{background:var(--bg3);border-left-color:var(--accent);}
+.si-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;margin-top:1px;}
+.si-body{flex:1;min-width:0;}
+.si-name{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.si-time-row{display:flex;align-items:center;gap:6px;margin-top:3px;}
+.si-time{font-size:11px;color:var(--text2);}
+.si-edit{font-size:10px;color:var(--text3);cursor:pointer;padding:1px 5px;border-radius:4px;border:1px solid transparent;transition:all .12s;}
+.si-edit:hover{border-color:var(--border2);color:var(--text2);}
+.si-tags{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap;}
+.si-tag{font-size:10px;padding:1px 6px;border-radius:5px;}
+.transit-node{display:flex;align-items:center;gap:6px;padding:3px 14px 3px 46px;}
+.tn-line{width:1px;height:14px;background:var(--border2);margin-left:3px;}
+.tn-badge{font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid;cursor:pointer;transition:opacity .12s;}
+.tn-badge:hover{opacity:.8;}
+.tn-metro{background:rgba(74,158,255,.1);color:var(--blue);border-color:rgba(74,158,255,.25);}
+.tn-walk{background:rgba(78,207,138,.1);color:var(--green);border-color:rgba(78,207,138,.25);}
+.tn-bus{background:rgba(255,170,85,.1);color:var(--orange);border-color:rgba(255,170,85,.25);}
+.tn-rer{background:rgba(167,139,250,.1);color:var(--purple);border-color:rgba(167,139,250,.25);}
+.tn-uber{background:rgba(255,107,107,.1);color:var(--red);border-color:rgba(255,107,107,.25);}
+.day-summary{margin:6px 14px;background:var(--bg3);border-radius:var(--r);padding:8px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border:1px solid var(--border);}
+.dsum{text-align:center;}
+.dsum-val{font-size:12px;font-weight:500;color:var(--text);}
+.dsum-lbl{font-size:9px;color:var(--text3);margin-top:1px;}
+.add-stop-btn{margin:4px 14px 8px;padding:7px;background:none;border:1px dashed var(--border2);border-radius:var(--r);color:var(--text3);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;width:calc(100% - 28px);transition:all .15s;}
+.add-stop-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* transport modal selector */
+.transport-modal{margin:8px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;}
+.tm-title{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.tm-options{display:flex;flex-wrap:wrap;gap:5px;}
+.tm-opt{display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:var(--r);border:1px solid var(--border);cursor:pointer;font-size:11px;color:var(--text2);transition:all .12s;background:none;}
+.tm-opt.on{border-color:var(--border2);color:var(--text);}
+.tm-opt.on.metro{background:rgba(74,158,255,.1);border-color:rgba(74,158,255,.3);color:var(--blue);}
+.tm-opt.on.walk{background:rgba(78,207,138,.1);border-color:rgba(78,207,138,.3);color:var(--green);}
+.tm-opt.on.bus{background:rgba(255,170,85,.1);border-color:rgba(255,170,85,.3);color:var(--orange);}
+.tm-opt.on.rer{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.3);color:var(--purple);}
+.tm-opt.on.uber{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.3);color:var(--red);}
+.tm-opt.on.bike{background:rgba(200,169,110,.1);border-color:rgba(200,169,110,.3);color:var(--accent);}
+
+/* mapa */
+.map-container{flex:1;display:flex;flex-direction:column;}
+.map-controls{padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.mc-sel{padding:5px 8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-size:11px;outline:none;}
+.day-legend{display:flex;gap:8px;flex-wrap:wrap;}
+.dl-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text2);}
+.dl-dot{width:8px;height:8px;border-radius:50%;}
+.map-wrap{flex:1;position:relative;overflow:hidden;background:#1a1f18;}
+.map-svg{width:100%;height:100%;position:absolute;}
+.map-pins-layer{position:absolute;inset:0;pointer-events:none;}
+.map-pin{position:absolute;transform:translate(-50%,-100%);pointer-events:all;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .15s;}
+.map-pin:hover{transform:translate(-50%,-100%) scale(1.12);}
+.pin-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:white;border:2px solid rgba(255,255,255,.25);box-shadow:0 2px 8px rgba(0,0,0,.5);}
+.pin-tail{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;margin-top:-1px;}
+.pin-label{background:rgba(15,15,15,.92);border:1px solid var(--border2);border-radius:6px;padding:2px 6px;font-size:9px;font-weight:500;margin-top:3px;color:var(--text);white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis;}
+.special-pin{position:absolute;transform:translate(-50%,-50%);cursor:pointer;}
+.sp-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid rgba(255,255,255,.2);box-shadow:0 2px 10px rgba(0,0,0,.5);}
+.map-footer{padding:9px 14px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.mf-stat{text-align:center;}
+.mf-val{font-size:13px;font-weight:500;color:var(--text);}
+.mf-lbl{font-size:10px;color:var(--text2);}
+.mf-div{width:1px;height:22px;background:var(--border);}
+.mf-actions{margin-left:auto;display:flex;gap:6px;}
+.mf-btn{padding:6px 12px;background:none;border:1px solid var(--border2);border-radius:var(--r);font-size:11px;color:var(--text2);cursor:pointer;transition:all .15s;}
+.mf-btn:hover{border-color:var(--text2);color:var(--text);}
+.mf-btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1209;font-weight:500;}
+
+/* ═══ IA ═══ */
+#screen-ia{flex-direction:row;}
+.ia-chat{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.ia-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;}
+.msg{display:flex;gap:10px;max-width:78%;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.msg-avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.msg.ai .msg-avatar{background:rgba(200,169,110,.12);color:var(--accent);border:1px solid rgba(200,169,110,.2);}
+.msg.user .msg-avatar{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.msg-bubble{padding:10px 13px;border-radius:var(--r2);font-size:12px;line-height:1.6;}
+.msg.ai .msg-bubble{background:var(--bg3);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.msg.user .msg-bubble{background:var(--accent);color:#1a1209;border-bottom-right-radius:4px;}
+.msg-sug{background:var(--bg2);border:1px solid rgba(200,169,110,.2);border-radius:var(--r);padding:10px 12px;margin-top:6px;}
+.ms-title{font-size:10px;font-weight:500;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;}
+.ms-item{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:11px;color:var(--text2);border-bottom:1px solid var(--border);}
+.ms-item:last-of-type{border-bottom:none;}
+.ms-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.ms-time{font-size:10px;color:var(--text3);min-width:38px;}
+.ms-apply{width:100%;margin-top:8px;padding:7px;background:var(--accent);color:#1a1209;border:none;border-radius:var(--r);font-size:11px;font-weight:500;cursor:pointer;}
+.ia-chips{display:flex;gap:5px;flex-wrap:wrap;padding:0 20px 10px;}
+.ia-chip{padding:4px 10px;border-radius:20px;border:1px solid var(--border2);font-size:11px;color:var(--text2);cursor:pointer;transition:all .12s;background:none;white-space:nowrap;}
+.ia-chip:hover{border-color:var(--accent);color:var(--accent);}
+.ia-input-area{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-end;background:var(--bg2);}
+.ia-textarea{flex:1;padding:9px 11px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-size:12px;outline:none;resize:none;min-height:40px;max-height:100px;line-height:1.5;}
+.ia-textarea:focus{border-color:var(--accent);}
+.ia-send{width:40px;height:40px;background:var(--accent);border:none;border-radius:var(--r);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.ia-sidebar{width:240px;min-width:240px;border-left:1px solid var(--border);background:var(--bg2);overflow-y:auto;display:flex;flex-direction:column;}
+.ias-header{padding:12px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;}
+.pref-sec{padding:12px 14px;border-bottom:1px solid var(--border);}
+.ps-title{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.ps-chips{display:flex;flex-wrap:wrap;gap:4px;}
+.ps-chip{padding:4px 8px;border-radius:8px;font-size:11px;cursor:pointer;border:1px solid var(--border);color:var(--text2);background:none;transition:all .12s;}
+.ps-chip.on{background:rgba(200,169,110,.12);border-color:rgba(200,169,110,.28);color:var(--accent);}
+.ps-range{display:flex;flex-direction:column;gap:5px;}
+.ps-range label{font-size:11px;color:var(--text2);display:flex;justify-content:space-between;}
+.ps-range input{width:100%;accent-color:var(--accent);}
+.budget-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.budget-card{background:var(--bg3);border-radius:var(--r);padding:8px;border:1px solid var(--border);}
+.bc-icon{font-size:14px;margin-bottom:4px;}
+.bc-label{font-size:10px;color:var(--text2);margin-bottom:3px;}
+.bc-val{font-size:14px;font-weight:500;color:var(--text);}
+.bc-bar{height:3px;background:var(--border2);border-radius:2px;margin-top:5px;}
+.bc-fill{height:3px;border-radius:2px;}
+
+/* ═══ VOOS ═══ */
+#screen-voo{flex-direction:row;}
+.voo-panel{width:300px;min-width:300px;border-right:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;overflow-y:auto;}
+.vp-tabs{display:flex;border-bottom:1px solid var(--border);}
+.vp-tab{flex:1;padding:10px 6px;font-size:11px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;text-align:center;transition:all .12s;}
+.vp-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.vp-section{display:none;flex-direction:column;}
+.vp-section.visible{display:flex;}
+.vp-form{padding:14px;}
+.vf-row{display:flex;gap:6px;margin-bottom:8px;}
+.vf-input{flex:1;padding:8px 9px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-size:12px;outline:none;transition:border-color .15s;}
+.vf-input:focus{border-color:var(--accent);}
+.vf-btn{padding:8px 14px;background:var(--accent);border:none;border-radius:var(--r);color:#1a1209;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.search-results{padding:0 14px 14px;display:flex;flex-direction:column;gap:6px;}
+.flight-result{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;cursor:pointer;transition:all .12s;}
+.flight-result:hover{border-color:var(--border2);}
+.flight-result.best{border-color:rgba(200,169,110,.3);}
+.fr-header{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.fr-airline{font-size:11px;font-weight:500;color:var(--text);}
+.fr-stops{font-size:10px;color:var(--text3);margin-left:auto;}
+.fr-best{font-size:10px;background:rgba(200,169,110,.1);color:var(--accent);padding:1px 6px;border-radius:5px;border:1px solid rgba(200,169,110,.2);}
+.fr-route{display:flex;align-items:center;gap:6px;}
+.fr-iata{font-size:15px;font-weight:500;color:var(--text);}
+.fr-arrow{flex:1;height:1px;background:var(--border2);}
+.fr-time{font-size:11px;color:var(--text2);}
+.fr-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+.fr-duration{font-size:10px;color:var(--text3);}
+.fr-price{font-size:13px;font-weight:500;color:var(--green);}
+.airports-note{padding:0 14px 14px;font-size:11px;color:var(--text2);line-height:1.5;}
+.airports-note span{color:var(--blue);cursor:pointer;}
+.voo-item{padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.voo-item:hover{background:var(--bg3);}
+.voo-item.active{background:var(--bg3);border-left:2px solid var(--accent);}
+.vi-header{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.vi-airline{font-size:11px;font-weight:500;color:var(--text2);}
+.vi-num{font-size:10px;color:var(--text3);}
+.vi-status{margin-left:auto;font-size:10px;padding:2px 6px;border-radius:5px;}
+.vi-status.ok{background:rgba(78,207,138,.1);color:var(--green);}
+.vi-status.delay{background:rgba(255,170,85,.1);color:var(--orange);}
+.vi-route{display:flex;align-items:center;gap:6px;}
+.vi-iata{font-size:16px;font-weight:500;color:var(--text);}
+.vi-time{font-size:11px;color:var(--text2);}
+.vi-time.dt{color:var(--orange);}
+.vi-arr{flex:1;height:1px;background:var(--border2);}
+.voo-detail{flex:1;overflow-y:auto;padding:18px;background:var(--bg);}
+.vd-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:14px;}
+.vdc-top{padding:14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.vdc-logo{width:38px;height:38px;background:rgba(74,158,255,.1);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--blue);border:1px solid rgba(74,158,255,.2);}
+.vdc-airline{font-size:13px;font-weight:500;color:var(--text);}
+.vdc-num{font-size:11px;color:var(--text2);}
+.live-badge{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:10px;color:var(--green);background:rgba(78,207,138,.1);padding:3px 8px;border-radius:7px;border:1px solid rgba(78,207,138,.2);}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:livePulse 1.5s infinite;}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.4}}
+.vdc-route{padding:18px 20px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;}
+.vdr-iata{font-family:var(--serif);font-size:36px;color:var(--text);line-height:1;}
+.vdr-city{font-size:11px;color:var(--text2);margin-top:2px;}
+.vdr-time{font-size:16px;font-weight:500;color:var(--text);margin-top:6px;}
+.vdr-orig{font-size:10px;color:var(--text3);text-decoration:line-through;}
+.vdr-new{font-size:11px;color:var(--orange);font-weight:500;}
+.vdr-center{text-align:center;}
+.vdr-plane{font-size:22px;margin-bottom:3px;}
+.vdr-dur{font-size:10px;color:var(--text2);}
+.prog-section{padding:0 18px 14px;}
+.prog-track{height:3px;background:var(--bg4);border-radius:2px;position:relative;margin-bottom:5px;}
+.prog-fill{height:3px;background:linear-gradient(90deg,var(--blue),var(--accent));border-radius:2px;}
+.prog-plane{position:absolute;top:-8px;font-size:13px;}
+.prog-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);}
+.vdc-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);}
+.vdg{padding:10px 12px;text-align:center;border-right:1px solid var(--border);}
+.vdg:last-child{border-right:none;}
+.vdg-val{font-size:12px;font-weight:500;color:var(--text);}
+.vdg-lbl{font-size:9px;color:var(--text3);margin-top:1px;}
+.alert-card{background:var(--bg2);border-radius:var(--r2);overflow:hidden;margin-bottom:12px;border:1px solid var(--border);}
+.ac-item{padding:10px 14px;display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--border);}
+.ac-item:last-child{border-bottom:none;}
+.ac-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.ac-body{flex:1;}
+.ac-title{font-size:11px;font-weight:500;margin-bottom:2px;}
+.ac-text{font-size:11px;color:var(--text2);line-height:1.5;}
+.ac-item.warning .ac-title{color:var(--orange);}
+.ac-item.info .ac-title{color:var(--blue);}
+.ac-item.success .ac-title{color:var(--green);}
+.impact-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;}
+.ic-header{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;}
+.ic-title{font-size:12px;font-weight:500;color:var(--text);}
+.ic-badge{font-size:10px;background:rgba(167,139,250,.12);color:var(--purple);padding:1px 7px;border-radius:5px;border:1px solid rgba(167,139,250,.22);}
+.ic-row{padding:9px 14px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);}
+.ic-row:last-child{border-bottom:none;}
+.ic-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.ic-info{flex:1;}
+.ic-name{font-size:12px;color:var(--text);}
+.ic-sub{font-size:10px;color:var(--text2);margin-top:1px;}
+.ic-change{font-size:11px;font-weight:500;}
+
+/* ═══ GASTOS ═══ */
+#screen-gastos{flex-direction:column;overflow-y:auto;padding:24px 28px;gap:20px;}
+.gastos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.gasto-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;}
+.gc-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;display:flex;align-items:center;gap:5px;}
+.gc-val{font-size:22px;font-weight:500;font-family:var(--serif);color:var(--text);}
+.gc-sub{font-size:11px;color:var(--text2);margin-top:3px;}
+.gc-bar{height:3px;background:var(--bg4);border-radius:2px;margin-top:8px;}
+.gc-fill{height:3px;border-radius:2px;transition:width .4s;}
+.gastos-body{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;}
+.chart-title{font-size:12px;font-weight:500;color:var(--text);margin-bottom:14px;}
+.donut-wrap{display:flex;align-items:center;gap:16px;}
+.donut-legend{display:flex;flex-direction:column;gap:7px;}
+.dl-item2{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2);}
+.dl-dot2{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dl-pct{margin-left:auto;font-weight:500;color:var(--text);}
+.transactions{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;}
+.tx-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.tx-title{font-size:12px;font-weight:500;color:var(--text);}
+.tx-add{padding:5px 10px;background:var(--accent);border:none;border-radius:var(--r);color:#1a1209;font-size:11px;font-weight:500;cursor:pointer;}
+.tx-item{padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);transition:background .1s;}
+.tx-item:hover{background:var(--bg3);}
+.tx-item:last-child{border-bottom:none;}
+.tx-icon{width:32px;height:32px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.tx-info{flex:1;min-width:0;}
+.tx-name{font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-meta{font-size:10px;color:var(--text2);margin-top:1px;}
+.tx-amount{font-size:13px;font-weight:500;}
+.tx-amount.pos{color:var(--green);}
+.tx-amount.neg{color:var(--text);}
+
+/* ═══ DOCUMENTOS ═══ */
+#screen-docs{flex-direction:column;overflow-y:auto;padding:24px 28px;}
+.docs-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.docs-title{font-family:var(--serif);font-size:22px;color:var(--text);}
+.docs-add{padding:7px 14px;background:var(--accent);border:none;border-radius:var(--r);color:#1a1209;font-size:12px;font-weight:500;cursor:pointer;}
+.docs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.doc-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;cursor:pointer;transition:all .15s;}
+.doc-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.doc-preview{height:80px;display:flex;align-items:center;justify-content:center;font-size:32px;}
+.doc-body{padding:12px;}
+.doc-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px;}
+.doc-meta{font-size:10px;color:var(--text2);}
+.doc-tag{display:inline-block;margin-top:6px;font-size:10px;padding:2px 7px;border-radius:5px;}
+.doc-upload{background:var(--bg2);border:1px dashed var(--border2);border-radius:var(--r2);padding:30px;text-align:center;cursor:pointer;transition:all .15s;}
+.doc-upload:hover{border-color:var(--accent);}
+.du-icon{font-size:28px;margin-bottom:8px;}
+.du-text{font-size:12px;color:var(--text2);line-height:1.5;}
+.du-types{display:flex;gap:5px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+.du-type{font-size:10px;padding:2px 8px;border-radius:5px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);}
+
+/* ═══ CALENDÁRIO ═══ */
+#screen-calendario{flex-direction:column;overflow:hidden;}
+.cal-layout{display:flex;flex:1;overflow:hidden;}
+.cal-main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.cal-header{padding:14px 20px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.cal-nav{display:flex;align-items:center;gap:10px;}
+.cal-nav-btn{width:28px;height:28px;border:1px solid var(--border);border-radius:var(--r);background:none;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .12s;}
+.cal-nav-btn:hover{border-color:var(--border2);color:var(--text);}
+.cal-month{font-family:var(--serif);font-size:17px;color:var(--text);}
+.cal-view-btns{margin-left:auto;display:flex;gap:4px;}
+.cvb{padding:5px 10px;border-radius:var(--r);border:1px solid var(--border);background:none;font-size:11px;color:var(--text2);cursor:pointer;transition:all .12s;}
+.cvb.active{background:var(--accent);border-color:var(--accent);color:#1a1209;}
+.cal-grid{flex:1;overflow-y:auto;padding:16px 20px;}
+.cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;}
+.cdh{text-align:center;font-size:10px;color:var(--text3);padding:4px;text-transform:uppercase;letter-spacing:.06em;}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-day{min-height:80px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:6px;cursor:pointer;transition:all .12s;}
+.cal-day:hover{border-color:var(--border2);}
+.cal-day.other-month{opacity:.35;}
+.cal-day.today{border-color:var(--accent);}
+.cal-day.has-event{background:var(--bg3);}
+.cal-day-num{font-size:11px;color:var(--text2);margin-bottom:4px;}
+.cal-day.today .cal-day-num{color:var(--accent);font-weight:500;}
+.cal-event{font-size:9px;padding:2px 5px;border-radius:4px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;}
+.cal-sidebar{width:240px;min-width:240px;border-left:1px solid var(--border);background:var(--bg2);overflow-y:auto;padding:14px;}
+.cs-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
+.cs-event{padding:8px 10px;background:var(--bg3);border-radius:var(--r);margin-bottom:6px;border-left:3px solid;}
+.ce-name{font-size:12px;font-weight:500;color:var(--text);}
+.ce-time{font-size:10px;color:var(--text2);margin-top:2px;}
+.ce-loc{font-size:10px;color:var(--text3);margin-top:1px;}
+
+/* ═══ EXPORTAR ═══ */
+#screen-exportar{flex-direction:column;overflow-y:auto;padding:24px 28px;gap:18px;}
+.exp-title{font-family:var(--serif);font-size:22px;color:var(--text);}
+.exp-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.exp-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:18px;cursor:pointer;transition:all .2s;}
+.exp-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.exp-card.highlight{border-color:rgba(200,169,110,.3);}
+.ec-icon{font-size:24px;margin-bottom:10px;}
+.ec-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px;}
+.ec-desc{font-size:11px;color:var(--text2);line-height:1.5;}
+.share-sec{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:18px;}
+.ss-title{font-size:12px;font-weight:500;color:var(--text);margin-bottom:12px;}
+.share-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.sb{display:flex;align-items:center;gap:7px;padding:8px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .12s;}
+.sb:hover{border-color:var(--border2);}
+.sb-icon{font-size:14px;}
+.sb-name{font-size:11px;color:var(--text);}
+.link-row{display:flex;gap:7px;margin-top:12px;}
+.link-input{flex:1;padding:8px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text2);font-size:11px;outline:none;}
+.copy-btn{padding:8px 14px;background:var(--accent);border:none;border-radius:var(--r);color:#1a1209;font-size:11px;font-weight:500;cursor:pointer;transition:background .15s;}
+.copy-btn:hover{background:var(--accent2);}
+.copy-btn.copied{background:var(--green);color:#0a1a12;}
+
+/* NOTIF */
+.notification{position:fixed;top:16px;right:16px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;max-width:300px;box-shadow:0 8px 32px rgba(0,0,0,.4);transform:translateX(340px);transition:transform .3s cubic-bezier(.34,1.56,.64,1);z-index:1000;}
+.notification.show{transform:translateX(0);}
+.notif-icon{font-size:16px;}
+.notif-title{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.notif-text{font-size:11px;color:var(--text2);line-height:1.4;}
+.notif-close{margin-left:auto;color:var(--text3);cursor:pointer;font-size:13px;flex-shrink:0;}
+
+/* MODAL EDITAR HORÁRIO */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:2000;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:20px;width:320px;}
+.modal-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:14px;}
+.modal-field{margin-bottom:10px;}
+.modal-label{font-size:11px;color:var(--text2);margin-bottom:4px;}
+.modal-input{width:100%;padding:8px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-size:12px;outline:none;}
+.modal-input:focus{border-color:var(--accent);}
+.modal-actions{display:flex;gap:8px;margin-top:14px;}
+.modal-btn{flex:1;padding:8px;border-radius:var(--r);font-size:12px;cursor:pointer;font-weight:500;}
+.modal-btn.cancel{background:none;border:1px solid var(--border2);color:var(--text2);}
+.modal-btn.save{background:var(--accent);border:none;color:#1a1209;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">R</div>
+    <div class="logo-name">Rota<span>Certa</span></div>
+  </div>
+  <div class="trip-selector">
+    <div class="ts-label">Viagem atual</div>
+    <div class="ts-current">
+      <div>
+        <div class="ts-dest">Europa · Jul 2025</div>
+        <div class="ts-dates">14 jul – 2 ago · 20 dias</div>
+      </div>
+    </div>
+    <div class="ts-cities">
+      <span class="ts-city active">Paris 🇫🇷</span>
+      <span class="ts-city">Amsterdã 🇳🇱</span>
+      <span class="ts-city">Roma 🇮🇹</span>
+      <span class="ts-city">+ cidade</span>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-item active" onclick="showScreen('roteiro')"><span class="nav-icon">🗺</span> Roteiro</div>
+    <div class="nav-item" onclick="showScreen('ia')"><span class="nav-icon">✦</span> Assistente IA <span class="nav-badge">IA</span></div>
+    <div class="nav-item" onclick="showScreen('voo')"><span class="nav-icon">✈</span> Voos</div>
+    <div class="nav-item" onclick="showScreen('gastos')"><span class="nav-icon">💰</span> Gastos</div>
+    <div class="nav-item" onclick="showScreen('docs')"><span class="nav-icon">📎</span> Documentos</div>
+    <div class="nav-item" onclick="showScreen('calendario')"><span class="nav-icon">📅</span> Calendário</div>
+    <div class="nav-item" onclick="showScreen('exportar')"><span class="nav-icon">↑</span> Exportar</div>
+  </div>
+  <button class="new-trip" onclick="showNotif('Em breve!','Suporte a múltiplas viagens salvas.')">+ Nova viagem</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tb-title">Roteiro · Paris → Amsterdã → Roma</div>
+    <button class="tb-btn" onclick="showModal()">✏ Editar horário</button>
+  </div>
+
+  <!-- ═══ ROTEIRO ═══ -->
+  <div class="content active" id="screen-roteiro">
+    <div class="rot-panel">
+      <div class="rp-top">
+        <div class="rp-dest">Paris, França 🇫🇷</div>
+        <div class="rp-meta">14–18 jul · 5 dias · 23 paradas · 41,2 km</div>
+        <div class="view-toggle">
+          <button class="vt active" id="vt-dias" onclick="setView('dias')">Por dia</button>
+          <button class="vt" id="vt-geral" onclick="setView('geral')">Visão geral</button>
+        </div>
+        <!-- modal de transporte -->
+        <div class="transport-modal">
+          <div class="tm-title">Modais permitidos</div>
+          <div class="tm-options">
+            <button class="tm-opt on metro" onclick="toggleModal(this)">Ⓜ Metrô</button>
+            <button class="tm-opt on bus" onclick="toggleModal(this)">🚌 Ônibus</button>
+            <button class="tm-opt on rer" onclick="toggleModal(this)">🚆 RER</button>
+            <button class="tm-opt on walk" onclick="toggleModal(this)">🚶 A pé</button>
+            <button class="tm-opt on uber" onclick="toggleModal(this)">🚕 Uber</button>
+            <button class="tm-opt bike" onclick="toggleModal(this)">🚲 Bike</button>
+          </div>
+        </div>
+      </div>
+      <div class="day-tabs" id="day-tabs-wrap">
+        <div class="dt active" style="color:var(--d1);border-color:var(--d1);background:rgba(74,158,255,.1)" onclick="showDay(0,this)">Dia 1</div>
+        <div class="dt" onclick="showDay(1,this)">Dia 2</div>
+        <div class="dt" onclick="showDay(2,this)">Dia 3</div>
+        <div class="dt" onclick="showDay(3,this)">Dia 4</div>
+        <div class="dt" onclick="showDay(4,this)">Dia 5</div>
+      </div>
+      <div class="day-list" id="day-list-wrap">
+
+        <!-- DIA 1 -->
+        <div class="dl visible" id="dl-0">
+          <div class="day-header"><div class="dh-dot" style="background:var(--d1)"></div><div class="dh-text">Seg, 14 jul · Chegada</div></div>
+          <div class="depart-node">
+            <div class="dn-icon" style="background:rgba(167,139,250,.12);color:var(--purple);border-color:rgba(167,139,250,.25);">✈</div>
+            <div><div class="dn-name" style="color:var(--purple)">CDG · Terminal 2E</div><div class="dn-sub">Chegada: 06:35 (+35min) · RER B</div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-rer" onclick="showNotif('Transporte editado','RER B → Ⓜ L1 · 55min · €12,10')">RER B + Ⓜ L1 · 55min · €12,10</span></div>
+          <div class="stop-item active">
+            <div class="si-num" style="background:rgba(74,158,255,.15);color:var(--d1)">1</div>
+            <div class="si-body">
+              <div class="si-name">Hotel Le Marais</div>
+              <div class="si-time-row"><span class="si-time">12:05 · Check-in</span><span class="si-edit" onclick="showModal('Hotel Le Marais','12:05','120')">✏ editar</span></div>
+              <div class="si-tags"><span class="si-tag" style="background:rgba(255,170,85,.1);color:var(--orange)">⚠ ajustado (+5min)</span></div>
+            </div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L1 · 8min · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(74,158,255,.15);color:var(--d1)">2</div>
+            <div class="si-body"><div class="si-name">Notre-Dame de Paris</div><div class="si-time-row"><span class="si-time">14:00 · ~1h30 · Gratuito</span><span class="si-edit" onclick="showModal('Notre-Dame','14:00','90')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-walk">🚶 12min · 900m</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(74,158,255,.15);color:var(--d1)">3</div>
+            <div class="si-body"><div class="si-name">Sainte-Chapelle</div><div class="si-time-row"><span class="si-time">16:00 · ~1h · €13</span><span class="si-edit" onclick="showModal('Sainte-Chapelle','16:00','60')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-walk">🚶 8min</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(74,158,255,.15);color:var(--d1)">4</div>
+            <div class="si-body"><div class="si-name">Brasserie Lipp</div><div class="si-time-row"><span class="si-time">19:30 · Jantar · $$</span><span class="si-edit" onclick="showModal('Brasserie Lipp','19:30','90')">✏</span></div><div class="si-tags"><span class="si-tag" style="background:rgba(200,169,110,.1);color:var(--accent);border:1px solid rgba(200,169,110,.2)">⭐ Parceiro</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L4 · 6min · €1,90</span></div>
+          <div class="depart-node">
+            <div class="dn-icon" style="background:rgba(74,158,255,.12);color:var(--blue);border-color:rgba(74,158,255,.25);">🏨</div>
+            <div><div class="dn-name" style="color:var(--blue)">Hotel Le Marais</div><div class="dn-sub">Chegada estimada: 21:30</div></div>
+          </div>
+          <div class="day-summary"><div class="dsum"><div class="dsum-val">8,2km</div><div class="dsum-lbl">percurso</div></div><div class="dsum"><div class="dsum-val">€16</div><div class="dsum-lbl">transporte</div></div><div class="dsum"><div class="dsum-val">4</div><div class="dsum-lbl">paradas</div></div><div class="dsum"><div class="dsum-val">~7h</div><div class="dsum-lbl">ativo</div></div></div>
+        </div>
+
+        <!-- DIA 2 -->
+        <div class="dl" id="dl-1">
+          <div class="day-header"><div class="dh-dot" style="background:var(--d2)"></div><div class="dh-text">Ter, 15 jul · Museus</div></div>
+          <div class="depart-node">
+            <div class="dn-icon" style="background:rgba(74,158,255,.12);color:var(--blue);border-color:rgba(74,158,255,.25);">🏨</div>
+            <div><div class="dn-name" style="color:var(--blue)">Hotel Le Marais</div><div class="dn-sub">Partida: 08:30 · Ⓜ L1</div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L1 · 5min · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(167,139,250,.15);color:var(--d2)">1</div>
+            <div class="si-body"><div class="si-name">Musée du Louvre</div><div class="si-time-row"><span class="si-time">09:00 · ~3h · €22</span><span class="si-edit" onclick="showModal('Louvre','09:00','180')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-walk">🚶 18min · 1,4km</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(167,139,250,.15);color:var(--d2)">2</div>
+            <div class="si-body"><div class="si-name">Café Marly</div><div class="si-time-row"><span class="si-time">12:30 · Almoço</span><span class="si-edit" onclick="showModal('Café Marly','12:30','60')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L1→L9 · 14min · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(167,139,250,.15);color:var(--d2)">3</div>
+            <div class="si-body"><div class="si-name">Musée d'Orsay</div><div class="si-time-row"><span class="si-time">14:30 · ~2h · €16</span><span class="si-edit" onclick="showModal('Musée d\'Orsay','14:30','120')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-bus">🚌 Bus 63 · 10min · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(167,139,250,.15);color:var(--d2)">4</div>
+            <div class="si-body"><div class="si-name">Jardin du Luxembourg</div><div class="si-time-row"><span class="si-time">17:00 · ~1h · Gratuito</span><span class="si-edit" onclick="showModal('Jd. Luxembourg','17:00','60')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L4 · 9min · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(167,139,250,.15);color:var(--d2)">5</div>
+            <div class="si-body"><div class="si-name">Le Comptoir du Relais</div><div class="si-time-row"><span class="si-time">19:30 · Jantar · $$$</span><span class="si-edit" onclick="showModal('Le Comptoir','19:30','90')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L4 · 5min · €1,90</span></div>
+          <div class="depart-node">
+            <div class="dn-icon" style="background:rgba(74,158,255,.12);color:var(--blue);border-color:rgba(74,158,255,.25);">🏨</div>
+            <div><div class="dn-name" style="color:var(--blue)">Hotel Le Marais</div><div class="dn-sub">Chegada estimada: 22:00</div></div>
+          </div>
+          <div class="day-summary"><div class="dsum"><div class="dsum-val">11,4km</div><div class="dsum-lbl">percurso</div></div><div class="dsum"><div class="dsum-val">€8</div><div class="dsum-lbl">transporte</div></div><div class="dsum"><div class="dsum-val">5</div><div class="dsum-lbl">paradas</div></div><div class="dsum"><div class="dsum-val">~9h</div><div class="dsum-lbl">ativo</div></div></div>
+        </div>
+
+        <!-- DIA 3 -->
+        <div class="dl" id="dl-2">
+          <div class="day-header"><div class="dh-dot" style="background:var(--d3)"></div><div class="dh-text">Qua, 16 jul · Torre & Compras</div></div>
+          <div class="depart-node">
+            <div class="dn-icon" style="background:rgba(74,158,255,.12);color:var(--blue);border-color:rgba(74,158,255,.25);">🏨</div>
+            <div><div class="dn-name" style="color:var(--blue)">Hotel Le Marais</div><div class="dn-sub">Partida: 09:00 · Ⓜ L1→L6</div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L1→L6 · 18min · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(78,207,138,.15);color:var(--d3)">1</div>
+            <div class="si-body"><div class="si-name">Torre Eiffel</div><div class="si-time-row"><span class="si-time">10:00 · ~2h · €29,40</span><span class="si-edit" onclick="showModal('Torre Eiffel','10:00','120')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-walk">🚶 15min</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(78,207,138,.15);color:var(--d3)">2</div>
+            <div class="si-body"><div class="si-name">Café de Flore</div><div class="si-time-row"><span class="si-time">12:30 · Almoço · $$</span><span class="si-edit" onclick="showModal('Café de Flore','12:30','60')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L13 · 12min · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(78,207,138,.15);color:var(--d3)">3</div>
+            <div class="si-body"><div class="si-name">Galeries Lafayette</div><div class="si-time-row"><span class="si-time">14:30 · Compras · ~2h</span><span class="si-edit" onclick="showModal('Galeries Lafayette','14:30','120')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-walk">🚶 10min</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(78,207,138,.15);color:var(--d3)">4</div>
+            <div class="si-body"><div class="si-name">Opéra Garnier</div><div class="si-time-row"><span class="si-time">17:00 · ~1h · €14</span><span class="si-edit" onclick="showModal('Opéra Garnier','17:00','60')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L3→L1 · 14min · €1,90</span></div>
+          <div class="depart-node">
+            <div class="dn-icon" style="background:rgba(74,158,255,.12);color:var(--blue);border-color:rgba(74,158,255,.25);">🏨</div>
+            <div><div class="dn-name" style="color:var(--blue)">Hotel Le Marais</div><div class="dn-sub">Chegada estimada: 20:30</div></div>
+          </div>
+          <div class="day-summary"><div class="dsum"><div class="dsum-val">9,8km</div><div class="dsum-lbl">percurso</div></div><div class="dsum"><div class="dsum-val">€6</div><div class="dsum-lbl">transporte</div></div><div class="dsum"><div class="dsum-val">4</div><div class="dsum-lbl">paradas</div></div><div class="dsum"><div class="dsum-val">~8h</div><div class="dsum-lbl">ativo</div></div></div>
+        </div>
+
+        <!-- DIA 4 -->
+        <div class="dl" id="dl-3">
+          <div class="day-header"><div class="dh-dot" style="background:var(--d4)"></div><div class="dh-text">Qui, 17 jul · Montmartre</div></div>
+          <div class="depart-node">
+            <div class="dn-icon" style="background:rgba(74,158,255,.12);color:var(--blue);border-color:rgba(74,158,255,.25);">🏨</div>
+            <div><div class="dn-name" style="color:var(--blue)">Hotel Le Marais</div><div class="dn-sub">Partida: 09:30 · Ⓜ L4→L2</div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L4→L2 · 22min · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(255,107,107,.15);color:var(--d4)">1</div>
+            <div class="si-body"><div class="si-name">Sacré-Cœur</div><div class="si-time-row"><span class="si-time">10:00 · ~1h · Gratuito</span><span class="si-edit" onclick="showModal('Sacré-Cœur','10:00','60')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-walk">🚶 20min pelo bairro</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(255,107,107,.15);color:var(--d4)">2</div>
+            <div class="si-body"><div class="si-name">Place du Tertre</div><div class="si-time-row"><span class="si-time">11:30 · Artistas · 45min</span><span class="si-edit" onclick="showModal('Place du Tertre','11:30','45')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-bus">🚌 Montmartrobus · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(255,107,107,.15);color:var(--d4)">3</div>
+            <div class="si-body"><div class="si-name">Le Relais de la Butte</div><div class="si-time-row"><span class="si-time">13:00 · Almoço · $$</span><span class="si-edit" onclick="showModal('Le Relais','13:00','60')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L12 · 20min · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(255,107,107,.15);color:var(--d4)">4</div>
+            <div class="si-body"><div class="si-name">Le Marais · Bairro</div><div class="si-time-row"><span class="si-time">15:30 · Lojas · ~2h</span><span class="si-edit" onclick="showModal('Le Marais','15:30','120')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-walk">🚶 5min</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(255,107,107,.15);color:var(--d4)">5</div>
+            <div class="si-body"><div class="si-name">L'As du Fallafel</div><div class="si-time-row"><span class="si-time">19:00 · Jantar · $</span><span class="si-edit" onclick="showModal('L\'As du Fallafel','19:00','45')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-walk">🚶 3min</span></div>
+          <div class="depart-node">
+            <div class="dn-icon" style="background:rgba(74,158,255,.12);color:var(--blue);border-color:rgba(74,158,255,.25);">🏨</div>
+            <div><div class="dn-name" style="color:var(--blue)">Hotel Le Marais</div><div class="dn-sub">Chegada estimada: 21:00</div></div>
+          </div>
+          <div class="day-summary"><div class="dsum"><div class="dsum-val">7,6km</div><div class="dsum-lbl">percurso</div></div><div class="dsum"><div class="dsum-val">€8</div><div class="dsum-lbl">transporte</div></div><div class="dsum"><div class="dsum-val">5</div><div class="dsum-lbl">paradas</div></div><div class="dsum"><div class="dsum-val">~8h</div><div class="dsum-lbl">ativo</div></div></div>
+        </div>
+
+        <!-- DIA 5 -->
+        <div class="dl" id="dl-4">
+          <div class="day-header"><div class="dh-dot" style="background:var(--d5)"></div><div class="dh-text">Sex, 18 jul · Partida</div></div>
+          <div class="depart-node">
+            <div class="dn-icon" style="background:rgba(74,158,255,.12);color:var(--blue);border-color:rgba(74,158,255,.25);">🏨</div>
+            <div><div class="dn-name" style="color:var(--blue)">Hotel Le Marais</div><div class="dn-sub">Check-out: 10:00</div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-walk">🚶 5min</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(255,170,85,.15);color:var(--d5)">1</div>
+            <div class="si-body"><div class="si-name">Centre Pompidou</div><div class="si-time-row"><span class="si-time">10:30 · ~1h30 · €15</span><span class="si-edit" onclick="showModal('Pompidou','10:30','90')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-metro">Ⓜ L1 · 8min · €1,90</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(255,170,85,.15);color:var(--d5)">2</div>
+            <div class="si-body"><div class="si-name">Place des Vosges</div><div class="si-time-row"><span class="si-time">12:30 · ~45min · Gratuito</span><span class="si-edit" onclick="showModal('Pl. des Vosges','12:30','45')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-walk">🚶 12min</span></div>
+          <div class="stop-item">
+            <div class="si-num" style="background:rgba(255,170,85,.15);color:var(--d5)">3</div>
+            <div class="si-body"><div class="si-name">Breizh Café</div><div class="si-time-row"><span class="si-time">13:30 · Crepes · $$</span><span class="si-edit" onclick="showModal('Breizh Café','13:30','60')">✏</span></div></div>
+          </div>
+          <div class="transit-node"><div class="tn-line"></div><span class="tn-badge tn-rer">RER B · 45min · €12,10</span></div>
+          <div class="depart-node">
+            <div class="dn-icon" style="background:rgba(167,139,250,.12);color:var(--purple);border-color:rgba(167,139,250,.25);">✈</div>
+            <div><div class="dn-name" style="color:var(--purple)">CDG · Terminal 2E</div><div class="dn-sub">Chegada: 16:00 · Voo 18:45</div></div>
+          </div>
+          <div class="day-summary"><div class="dsum"><div class="dsum-val">4,2km</div><div class="dsum-lbl">percurso</div></div><div class="dsum"><div class="dsum-val">€16</div><div class="dsum-lbl">transporte</div></div><div class="dsum"><div class="dsum-val">3</div><div class="dsum-lbl">paradas</div></div><div class="dsum"><div class="dsum-val">~5h</div><div class="dsum-lbl">ativo</div></div></div>
+        </div>
+
+        <!-- VISÃO GERAL -->
+        <div class="dl" id="dl-geral">
+          <div style="padding:10px 14px 4px;font-size:10px;color:var(--text3);">Todos os 5 dias · 23 paradas</div>
+          <div style="padding:4px 14px 10px;display:flex;gap:10px;flex-wrap:wrap;">
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:50%;background:var(--d1);display:inline-block;"></span>Dia 1 · Chegada</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:50%;background:var(--d2);display:inline-block;"></span>Dia 2 · Museus</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:50%;background:var(--d3);display:inline-block;"></span>Dia 3 · Torre</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:50%;background:var(--d4);display:inline-block;"></span>Dia 4 · Montmartre</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:50%;background:var(--d5);display:inline-block;"></span>Dia 5 · Partida</span>
+          </div>
+          <!-- lista compacta por dia -->
+          <div style="padding:0 14px;display:flex;flex-direction:column;gap:6px;padding-bottom:12px;">
+            <div style="background:var(--bg3);border-radius:var(--r);border:1px solid var(--border);border-left:3px solid var(--d1);padding:8px 10px;">
+              <div style="font-size:11px;font-weight:500;color:var(--d1);margin-bottom:4px;">Dia 1 · 14 jul · 4 paradas</div>
+              <div style="font-size:11px;color:var(--text2);">CDG ✈ → Hotel Le Marais → Notre-Dame → Sainte-Chapelle → Brasserie Lipp → 🏨 Hotel</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:var(--r);border:1px solid var(--border);border-left:3px solid var(--d2);padding:8px 10px;">
+              <div style="font-size:11px;font-weight:500;color:var(--d2);margin-bottom:4px;">Dia 2 · 15 jul · 5 paradas</div>
+              <div style="font-size:11px;color:var(--text2);">🏨 Hotel → Louvre → Café Marly → Musée d'Orsay → Jd. Luxembourg → Le Comptoir → 🏨 Hotel</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:var(--r);border:1px solid var(--border);border-left:3px solid var(--d3);padding:8px 10px;">
+              <div style="font-size:11px;font-weight:500;color:var(--d3);margin-bottom:4px;">Dia 3 · 16 jul · 4 paradas</div>
+              <div style="font-size:11px;color:var(--text2);">🏨 Hotel → Torre Eiffel → Café de Flore → Galeries Lafayette → Opéra Garnier → 🏨 Hotel</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:var(--r);border:1px solid var(--border);border-left:3px solid var(--d4);padding:8px 10px;">
+              <div style="font-size:11px;font-weight:500;color:var(--d4);margin-bottom:4px;">Dia 4 · 17 jul · 5 paradas</div>
+              <div style="font-size:11px;color:var(--text2);">🏨 Hotel → Sacré-Cœur → Pl. du Tertre → Le Relais → Le Marais → L'As du Fallafel → 🏨 Hotel</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:var(--r);border:1px solid var(--border);border-left:3px solid var(--d5);padding:8px 10px;">
+              <div style="font-size:11px;font-weight:500;color:var(--d5);margin-bottom:4px;">Dia 5 · 18 jul · 3 paradas</div>
+              <div style="font-size:11px;color:var(--text2);">🏨 Hotel → Pompidou → Pl. des Vosges → Breizh Café → CDG ✈</div>
+            </div>
+          </div>
+          <div class="day-summary" style="margin:0 14px 10px;"><div class="dsum"><div class="dsum-val">41,2km</div><div class="dsum-lbl">total</div></div><div class="dsum"><div class="dsum-val">€54</div><div class="dsum-lbl">transporte</div></div><div class="dsum"><div class="dsum-val">23</div><div class="dsum-lbl">paradas</div></div><div class="dsum"><div class="dsum-val">5 dias</div><div class="dsum-lbl">duração</div></div></div>
+        </div>
+      </div>
+      <button class="add-stop-btn" onclick="showNotif('Adicionar parada','Busque no mapa e selecione o ponto desejado.')">+ Adicionar parada</button>
+    </div>
+
+    <!-- MAPA -->
+    <div class="map-container">
+      <div class="map-controls">
+        <select class="mc-sel" id="map-sel" onchange="syncMapDay(this.value)">
+          <option value="geral">🗺 Visão geral</option>
+          <option value="0">Dia 1 · Chegada</option>
+          <option value="1">Dia 2 · Museus</option>
+          <option value="2">Dia 3 · Torre</option>
+          <option value="3">Dia 4 · Montmartre</option>
+          <option value="4">Dia 5 · Partida</option>
+        </select>
+        <div class="day-legend">
+          <div class="dl-item"><div class="dl-dot" style="background:var(--d1)"></div>Dia 1</div>
+          <div class="dl-item"><div class="dl-dot" style="background:var(--d2)"></div>Dia 2</div>
+          <div class="dl-item"><div class="dl-dot" style="background:var(--d3)"></div>Dia 3</div>
+          <div class="dl-item"><div class="dl-dot" style="background:var(--d4)"></div>Dia 4</div>
+          <div class="dl-item"><div class="dl-dot" style="background:var(--d5)"></div>Dia 5</div>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <svg class="map-svg" viewBox="0 0 560 440" xmlns="http://www.w3.org/2000/svg">
+          <rect width="560" height="440" fill="#1a1f18"/>
+          <path d="M0 210 Q70 198 150 205 Q210 210 270 200 Q340 188 420 198 Q480 205 560 195" fill="none" stroke="#2a4a6a" stroke-width="14" opacity=".8"/>
+          <path d="M0 210 Q70 198 150 205 Q210 210 270 200 Q340 188 420 198 Q480 205 560 195" fill="none" stroke="#1e3a56" stroke-width="9" opacity=".6"/>
+          <rect x="0" y="128" width="560" height="10" fill="#242820" opacity=".9"/>
+          <rect x="0" y="274" width="560" height="10" fill="#242820" opacity=".9"/>
+          <rect x="108" y="0" width="10" height="440" fill="#242820" opacity=".9"/>
+          <rect x="248" y="0" width="10" height="440" fill="#242820" opacity=".9"/>
+          <rect x="388" y="0" width="10" height="440" fill="#242820" opacity=".9"/>
+          <rect x="54" y="0" width="6" height="440" fill="#1e2119" opacity=".7"/>
+          <rect x="178" y="0" width="6" height="440" fill="#1e2119" opacity=".7"/>
+          <rect x="318" y="0" width="6" height="440" fill="#1e2119" opacity=".7"/>
+          <rect x="458" y="0" width="6" height="440" fill="#1e2119" opacity=".7"/>
+          <rect x="12" y="20" width="88" height="100" rx="3" fill="#1e2119"/>
+          <rect x="120" y="14" width="120" height="106" rx="3" fill="#1e2119"/>
+          <rect x="260" y="20" width="120" height="100" rx="3" fill="#1e2119"/>
+          <rect x="400" y="18" width="110" height="104" rx="3" fill="#1e2119"/>
+          <rect x="12" y="148" width="88" height="118" rx="3" fill="#1e2119"/>
+          <rect x="120" y="144" width="120" height="122" rx="3" fill="#1e2119"/>
+          <rect x="260" y="148" width="120" height="118" rx="3" fill="#1e2119"/>
+          <rect x="400" y="148" width="148" height="118" rx="3" fill="#1e2119"/>
+          <rect x="12" y="294" width="88" height="120" rx="3" fill="#1e2119"/>
+          <rect x="120" y="290" width="120" height="58" rx="3" fill="#1e2119"/>
+          <rect x="260" y="294" width="120" height="54" rx="3" fill="#1e2119"/>
+          <rect x="400" y="294" width="148" height="120" rx="3" fill="#1e2119"/>
+          <ellipse cx="460" cy="380" rx="70" ry="44" fill="#1e2a1a" opacity=".9"/>
+          <text x="118" y="206" font-size="9" fill="#2a4a6a" font-family="sans-serif" font-weight="500">Seine</text>
+          <!-- rotas coloridas por dia -->
+          <!-- D1 azul -->
+          <g id="r0"><polyline points="450,22 450,128 256,182 176,182 148,226" fill="none" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7,4" opacity=".8"/><polyline points="148,226 176,240 176,274" fill="none" stroke="#4a9eff" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,3" opacity=".8"/><polyline points="176,274 240,278 265,274 328,284 330,222" fill="none" stroke="#4a9eff" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,3" opacity=".8"/></g>
+          <!-- D2 roxo -->
+          <g id="r1" style="display:none"><polyline points="148,226 180,208 200,156" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,3" opacity=".8"/><polyline points="200,156 244,162" fill="none" stroke="#4ecf8a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><polyline points="244,162 262,238 240,320" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,3" opacity=".8"/><polyline points="240,320 160,312 148,260" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,3" opacity=".8"/></g>
+          <!-- D3 verde -->
+          <g id="r2" style="display:none"><polyline points="148,226 98,170 78,178" fill="none" stroke="#4ecf8a" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,3" opacity=".8"/><polyline points="78,178 98,150 256,142 336,124" fill="none" stroke="#4ecf8a" stroke-width="3" stroke-linecap="round" opacity=".8"/><polyline points="336,124 380,160 148,226" fill="none" stroke="#4ecf8a" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,3" opacity=".8"/></g>
+          <!-- D4 vermelho -->
+          <g id="r3" style="display:none"><polyline points="148,226 178,72 208,80" fill="none" stroke="#ff6b6b" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,3" opacity=".8"/><polyline points="208,80 212,124 172,234 148,226" fill="none" stroke="#ff6b6b" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,3" opacity=".8"/></g>
+          <!-- D5 laranja -->
+          <g id="r4" style="display:none"><polyline points="148,226 184,212 218,220" fill="none" stroke="#ffaa55" stroke-width="3" stroke-linecap="round" opacity=".8"/><polyline points="218,220 450,22" fill="none" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7,4" opacity=".8"/></g>
+          <!-- GERAL: todas as rotas -->
+          <g id="r-geral">
+            <polyline points="450,22 450,128 256,182 176,182 148,226" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5,4" opacity=".5"/>
+            <polyline points="148,226 176,274 265,274 328,284 330,222" fill="none" stroke="#4a9eff" stroke-width="2" stroke-dasharray="5,4" opacity=".5"/>
+            <polyline points="148,226 200,156 244,162 262,238 240,320 160,312 148,260" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5,4" opacity=".4"/>
+            <polyline points="148,226 78,178 256,142 336,124" fill="none" stroke="#4ecf8a" stroke-width="2" stroke-dasharray="5,4" opacity=".4"/>
+            <polyline points="148,226 178,72 208,80 212,124 148,226" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="5,4" opacity=".4"/>
+            <polyline points="148,226 184,212 450,22" fill="none" stroke="#ffaa55" stroke-width="2" stroke-dasharray="5,4" opacity=".4"/>
+          </g>
+        </svg>
+        <!-- pins -->
+        <div id="pins-0" class="map-pins-layer">
+          <div class="special-pin" style="left:80%;top:5%"><div class="sp-dot" style="background:rgba(167,139,250,.2);border-color:rgba(167,139,250,.4);color:var(--purple)">✈</div></div>
+          <div class="map-pin" style="left:26%;top:51%"><div class="pin-dot" style="background:var(--d1)">H</div><div class="pin-tail" style="border-top:6px solid var(--d1)"></div><div class="pin-label">Hotel Marais</div></div>
+          <div class="map-pin" style="left:47%;top:62%"><div class="pin-dot" style="background:var(--d1)">2</div><div class="pin-tail" style="border-top:6px solid var(--d1)"></div><div class="pin-label">Notre-Dame</div></div>
+          <div class="map-pin" style="left:51%;top:67%"><div class="pin-dot" style="background:var(--d1)">3</div><div class="pin-tail" style="border-top:6px solid var(--d1)"></div><div class="pin-label">Ste-Chapelle</div></div>
+          <div class="map-pin" style="left:60%;top:70%"><div class="pin-dot" style="background:var(--d1)">4</div><div class="pin-tail" style="border-top:6px solid var(--d1)"></div><div class="pin-label">Brasserie Lipp</div></div>
+        </div>
+        <div id="pins-1" class="map-pins-layer" style="display:none">
+          <div class="map-pin" style="left:26%;top:51%"><div class="pin-dot" style="background:#4a9eff">H</div><div class="pin-tail" style="border-top:6px solid #4a9eff"></div><div class="pin-label">Hotel Marais</div></div>
+          <div class="map-pin" style="left:36%;top:35%"><div class="pin-dot" style="background:var(--d2)">1</div><div class="pin-tail" style="border-top:6px solid var(--d2)"></div><div class="pin-label">Louvre</div></div>
+          <div class="map-pin" style="left:44%;top:37%"><div class="pin-dot" style="background:var(--d2)">2</div><div class="pin-tail" style="border-top:6px solid var(--d2)"></div><div class="pin-label">Café Marly</div></div>
+          <div class="map-pin" style="left:47%;top:57%"><div class="pin-dot" style="background:var(--d2)">3</div><div class="pin-tail" style="border-top:6px solid var(--d2)"></div><div class="pin-label">Musée d'Orsay</div></div>
+          <div class="map-pin" style="left:43%;top:72%"><div class="pin-dot" style="background:var(--d2)">4</div><div class="pin-tail" style="border-top:6px solid var(--d2)"></div><div class="pin-label">Jd. Luxembourg</div></div>
+          <div class="map-pin" style="left:30%;top:70%"><div class="pin-dot" style="background:var(--d2)">5</div><div class="pin-tail" style="border-top:6px solid var(--d2)"></div><div class="pin-label">Le Comptoir</div></div>
+        </div>
+        <div id="pins-2" class="map-pins-layer" style="display:none">
+          <div class="map-pin" style="left:26%;top:51%"><div class="pin-dot" style="background:#4a9eff">H</div><div class="pin-tail" style="border-top:6px solid #4a9eff"></div><div class="pin-label">Hotel Marais</div></div>
+          <div class="map-pin" style="left:14%;top:40%"><div class="pin-dot" style="background:var(--d3)">1</div><div class="pin-tail" style="border-top:6px solid var(--d3)"></div><div class="pin-label">Torre Eiffel</div></div>
+          <div class="map-pin" style="left:18%;top:34%"><div class="pin-dot" style="background:var(--d3)">2</div><div class="pin-tail" style="border-top:6px solid var(--d3)"></div><div class="pin-label">Café de Flore</div></div>
+          <div class="map-pin" style="left:46%;top:29%"><div class="pin-dot" style="background:var(--d3)">3</div><div class="pin-tail" style="border-top:6px solid var(--d3)"></div><div class="pin-label">Galeries Laf.</div></div>
+          <div class="map-pin" style="left:60%;top:28%"><div class="pin-dot" style="background:var(--d3)">4</div><div class="pin-tail" style="border-top:6px solid var(--d3)"></div><div class="pin-label">Opéra Garnier</div></div>
+        </div>
+        <div id="pins-3" class="map-pins-layer" style="display:none">
+          <div class="map-pin" style="left:26%;top:51%"><div class="pin-dot" style="background:#4a9eff">H</div><div class="pin-tail" style="border-top:6px solid #4a9eff"></div><div class="pin-label">Hotel Marais</div></div>
+          <div class="map-pin" style="left:32%;top:16%"><div class="pin-dot" style="background:var(--d4)">1</div><div class="pin-tail" style="border-top:6px solid var(--d4)"></div><div class="pin-label">Sacré-Cœur</div></div>
+          <div class="map-pin" style="left:38%;top:18%"><div class="pin-dot" style="background:var(--d4)">2</div><div class="pin-tail" style="border-top:6px solid var(--d4)"></div><div class="pin-label">Pl. du Tertre</div></div>
+          <div class="map-pin" style="left:38%;top:28%"><div class="pin-dot" style="background:var(--d4)">3</div><div class="pin-tail" style="border-top:6px solid var(--d4)"></div><div class="pin-label">Le Relais</div></div>
+          <div class="map-pin" style="left:29%;top:52%"><div class="pin-dot" style="background:var(--d4)">4</div><div class="pin-tail" style="border-top:6px solid var(--d4)"></div><div class="pin-label">Le Marais</div></div>
+          <div class="map-pin" style="left:28%;top:55%"><div class="pin-dot" style="background:var(--d4)">5</div><div class="pin-tail" style="border-top:6px solid var(--d4)"></div><div class="pin-label">Fallafel</div></div>
+        </div>
+        <div id="pins-4" class="map-pins-layer" style="display:none">
+          <div class="map-pin" style="left:26%;top:51%"><div class="pin-dot" style="background:#4a9eff">H</div><div class="pin-tail" style="border-top:6px solid #4a9eff"></div><div class="pin-label">Hotel Marais</div></div>
+          <div class="map-pin" style="left:33%;top:48%"><div class="pin-dot" style="background:var(--d5)">1</div><div class="pin-tail" style="border-top:6px solid var(--d5)"></div><div class="pin-label">Pompidou</div></div>
+          <div class="map-pin" style="left:39%;top:50%"><div class="pin-dot" style="background:var(--d5)">2</div><div class="pin-tail" style="border-top:6px solid var(--d5)"></div><div class="pin-label">Pl. des Vosges</div></div>
+          <div class="map-pin" style="left:39%;top:54%"><div class="pin-dot" style="background:var(--d5)">3</div><div class="pin-tail" style="border-top:6px solid var(--d5)"></div><div class="pin-label">Breizh Café</div></div>
+          <div class="special-pin" style="left:80%;top:5%"><div class="sp-dot" style="background:rgba(167,139,250,.2);border-color:rgba(167,139,250,.4);color:var(--purple)">✈</div></div>
+        </div>
+        <!-- GERAL: todos os pins coloridos por dia -->
+        <div id="pins-geral" class="map-pins-layer">
+          <div class="special-pin" style="left:80%;top:5%"><div class="sp-dot" style="background:rgba(167,139,250,.2);border-color:rgba(167,139,250,.4);color:var(--purple)">✈</div></div>
+          <div class="map-pin" style="left:26%;top:51%"><div class="pin-dot" style="background:#4a9eff">H</div><div class="pin-tail" style="border-top:6px solid #4a9eff"></div><div class="pin-label">Hotel Marais</div></div>
+          <!-- D1 -->
+          <div class="map-pin" style="left:47%;top:62%"><div class="pin-dot" style="background:var(--d1)">•</div><div class="pin-tail" style="border-top:5px solid var(--d1)"></div><div class="pin-label">Notre-Dame</div></div>
+          <div class="map-pin" style="left:51%;top:68%"><div class="pin-dot" style="background:var(--d1)">•</div><div class="pin-tail" style="border-top:5px solid var(--d1)"></div><div class="pin-label">Ste-Chapelle</div></div>
+          <div class="map-pin" style="left:60%;top:71%"><div class="pin-dot" style="background:var(--d1)">•</div><div class="pin-tail" style="border-top:5px solid var(--d1)"></div><div class="pin-label">Brasserie Lipp</div></div>
+          <!-- D2 -->
+          <div class="map-pin" style="left:36%;top:35%"><div class="pin-dot" style="background:var(--d2)">•</div><div class="pin-tail" style="border-top:5px solid var(--d2)"></div><div class="pin-label">Louvre</div></div>
+          <div class="map-pin" style="left:47%;top:58%"><div class="pin-dot" style="background:var(--d2)">•</div><div class="pin-tail" style="border-top:5px solid var(--d2)"></div><div class="pin-label">Orsay</div></div>
+          <div class="map-pin" style="left:43%;top:73%"><div class="pin-dot" style="background:var(--d2)">•</div><div class="pin-tail" style="border-top:5px solid var(--d2)"></div><div class="pin-label">Luxembourg</div></div>
+          <!-- D3 -->
+          <div class="map-pin" style="left:14%;top:40%"><div class="pin-dot" style="background:var(--d3)">•</div><div class="pin-tail" style="border-top:5px solid var(--d3)"></div><div class="pin-label">Torre Eiffel</div></div>
+          <div class="map-pin" style="left:46%;top:29%"><div class="pin-dot" style="background:var(--d3)">•</div><div class="pin-tail" style="border-top:5px solid var(--d3)"></div><div class="pin-label">Galeries Laf.</div></div>
+          <div class="map-pin" style="left:60%;top:28%"><div class="pin-dot" style="background:var(--d3)">•</div><div class="pin-tail" style="border-top:5px solid var(--d3)"></div><div class="pin-label">Opéra</div></div>
+          <!-- D4 -->
+          <div class="map-pin" style="left:32%;top:16%"><div class="pin-dot" style="background:var(--d4)">•</div><div class="pin-tail" style="border-top:5px solid var(--d4)"></div><div class="pin-label">Sacré-Cœur</div></div>
+          <div class="map-pin" style="left:38%;top:18%"><div class="pin-dot" style="background:var(--d4)">•</div><div class="pin-tail" style="border-top:5px solid var(--d4)"></div><div class="pin-label">Pl. du Tertre</div></div>
+          <!-- D5 -->
+          <div class="map-pin" style="left:33%;top:48%"><div class="pin-dot" style="background:var(--d5)">•</div><div class="pin-tail" style="border-top:5px solid var(--d5)"></div><div class="pin-label">Pompidou</div></div>
+          <div class="map-pin" style="left:39%;top:52%"><div class="pin-dot" style="background:var(--d5)">•</div><div class="pin-tail" style="border-top:5px solid var(--d5)"></div><div class="pin-label">Pl. des Vosges</div></div>
+        </div>
+      </div>
+      <div class="map-footer">
+        <div class="mf-stat"><div class="mf-val">5 dias</div><div class="mf-lbl">Paris</div></div>
+        <div class="mf-div"></div>
+        <div class="mf-stat"><div class="mf-val">23 paradas</div><div class="mf-lbl">total</div></div>
+        <div class="mf-div"></div>
+        <div class="mf-stat"><div class="mf-val">41,2 km</div><div class="mf-lbl">percurso</div></div>
+        <div class="mf-div"></div>
+        <div class="mf-stat"><div class="mf-val">€54</div><div class="mf-lbl">transporte</div></div>
+        <div class="mf-actions">
+          <button class="mf-btn" onclick="showScreen('voo')">✈ Voos</button>
+          <button class="mf-btn" onclick="showScreen('ia')">✦ IA</button>
+          <button class="mf-btn primary" onclick="showScreen('exportar')">↑ Exportar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ IA ═══ -->
+  <div class="content" id="screen-ia">
+    <div class="ia-chat">
+      <div class="ia-messages" id="ia-msgs">
+        <div class="msg ai"><div class="msg-avatar">✦</div><div><div class="msg-bubble">Olá! Posso montar ou ajustar roteiros para qualquer cidade da sua viagem Europa 2025 — Paris, Amsterdã ou Roma. O que deseja?</div></div></div>
+        <div class="msg user"><div class="msg-avatar">👤</div><div class="msg-bubble">Quero uma sugestão leve para o Dia 2 em Paris, focando em museus mas com tarde tranquila</div></div>
+        <div class="msg ai"><div class="msg-avatar">✦</div><div><div class="msg-bubble">Perfeito! Manhã intensa de museus, tarde de respirar. Todos os dias começam e terminam no hotel:</div>
+          <div class="msg-sug">
+            <div class="ms-title">Dia 2 · Museus & Pausa — Hotel incluso</div>
+            <div class="ms-item"><div class="ms-dot" style="background:#4a9eff"></div><div class="ms-time">08:30</div>🏨 Saída do Hotel Le Marais</div>
+            <div class="ms-item"><div class="ms-dot" style="background:var(--d2)"></div><div class="ms-time">09:00</div>Louvre · 3h · reservar online</div>
+            <div class="ms-item"><div class="ms-dot" style="background:var(--d2)"></div><div class="ms-time">12:30</div>Café Marly · almoço vista Pirâmide</div>
+            <div class="ms-item"><div class="ms-dot" style="background:var(--d2)"></div><div class="ms-time">14:30</div>Musée d'Orsay · 2h</div>
+            <div class="ms-item"><div class="ms-dot" style="background:var(--d2)"></div><div class="ms-time">17:00</div>Jardin du Luxembourg · passeio</div>
+            <div class="ms-item"><div class="ms-dot" style="background:var(--d2)"></div><div class="ms-time">19:30</div>Jantar · Le Comptoir du Relais</div>
+            <div class="ms-item"><div class="ms-dot" style="background:#4a9eff"></div><div class="ms-time">22:00</div>🏨 Retorno ao Hotel Le Marais</div>
+            <button class="ms-apply" onclick="showNotif('Roteiro aplicado!','Dia 2 atualizado com hotel no início e fim. Transportes calculados.')">✓ Aplicar ao roteiro</button>
+          </div>
+        </div></div>
+      </div>
+      <div class="ia-chips">
+        <button class="ia-chip" onclick="sendIA('Planejar Amsterdã — 4 dias')">Planejar Amsterdã 🇳🇱</button>
+        <button class="ia-chip" onclick="sendIA('Melhor horário Torre Eiffel?')">Torre Eiffel: horário?</button>
+        <button class="ia-chip" onclick="sendIA('Otimizar para quem não quer metrô')">Sem transporte público</button>
+        <button class="ia-chip" onclick="sendIA('Sugerir roteiro Roma 3 dias')">Roteiro Roma 🇮🇹</button>
+      </div>
+      <div class="ia-input-area">
+        <textarea class="ia-textarea" id="ia-input" placeholder="Pergunte sobre qualquer cidade da viagem..." rows="1"></textarea>
+        <button class="ia-send" onclick="sendIA()">↑</button>
+      </div>
+    </div>
+    <div class="ia-sidebar">
+      <div class="ias-header">Preferências de viagem</div>
+      <div class="pref-sec">
+        <div class="ps-title">Estilo</div>
+        <div class="ps-chips">
+          <button class="ps-chip on">Cultura</button><button class="ps-chip on">Gastronomia</button><button class="ps-chip">Compras</button><button class="ps-chip on">Museus</button><button class="ps-chip">Aventura</button><button class="ps-chip">Vida noturna</button>
+        </div>
+      </div>
+      <div class="pref-sec">
+        <div class="ps-title">Orçamento por dia</div>
+        <div class="budget-grid">
+          <div class="budget-card"><div class="bc-icon">🚇</div><div class="bc-label">Transporte</div><div class="bc-val" id="bv-transp">€15</div><div class="bc-bar"><div class="bc-fill" id="bf-transp" style="width:30%;background:var(--blue)"></div></div><input type="range" min="5" max="50" value="15" style="width:100%;accent-color:var(--blue);margin-top:4px" oninput="updateBudget('transp',this.value,'blue',50)"/></div>
+          <div class="budget-card"><div class="bc-icon">🍽</div><div class="bc-label">Alimentação</div><div class="bc-val" id="bv-food">€60</div><div class="bc-bar"><div class="bc-fill" id="bf-food" style="width:60%;background:var(--orange)"></div></div><input type="range" min="20" max="150" value="60" style="width:100%;accent-color:var(--orange);margin-top:4px" oninput="updateBudget('food',this.value,'orange',150)"/></div>
+          <div class="budget-card"><div class="bc-icon">🏛</div><div class="bc-label">Atrações</div><div class="bc-val" id="bv-atrac">€40</div><div class="bc-bar"><div class="bc-fill" id="bf-atrac" style="width:40%;background:var(--purple)"></div></div><input type="range" min="0" max="100" value="40" style="width:100%;accent-color:var(--purple);margin-top:4px" oninput="updateBudget('atrac',this.value,'purple',100)"/></div>
+          <div class="budget-card"><div class="bc-icon">🛍</div><div class="bc-label">Compras</div><div class="bc-val" id="bv-shop">€50</div><div class="bc-bar"><div class="bc-fill" id="bf-shop" style="width:50%;background:var(--accent)"></div></div><input type="range" min="0" max="200" value="50" style="width:100%;accent-color:var(--accent);margin-top:4px" oninput="updateBudget('shop',this.value,'accent',200)"/></div>
+        </div>
+      </div>
+      <div class="pref-sec">
+        <div class="ps-title">Ritmo</div>
+        <div class="ps-chips"><button class="ps-chip">Tranquilo</button><button class="ps-chip on">Moderado</button><button class="ps-chip">Intenso</button></div>
+      </div>
+      <div class="pref-sec">
+        <div class="ps-title">Viajando com</div>
+        <div class="ps-chips"><button class="ps-chip on">Sozinho</button><button class="ps-chip">Casal</button><button class="ps-chip">Família</button><button class="ps-chip">Amigos</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ VOOS ═══ -->
+  <div class="content" id="screen-voo">
+    <div class="voo-panel">
+      <div class="vp-tabs">
+        <div class="vp-tab active" onclick="setVooTab('meus',this)">Meus voos</div>
+        <div class="vp-tab" onclick="setVooTab('buscar',this)">Buscar voos</div>
+      </div>
+      <!-- MEUS VOOS -->
+      <div class="vp-section visible" id="vt-meus">
+        <div style="padding:10px 14px 4px;font-size:10px;color:var(--text3);">Voos confirmados</div>
+        <div class="voo-item active">
+          <div class="vi-header"><span class="vi-airline">LATAM Airlines</span><span class="vi-num">LA 8084</span><span class="vi-status delay">⚠ +35min</span></div>
+          <div class="vi-route"><div><div class="vi-iata">GRU</div><div class="vi-time dt">10:55</div></div><div class="vi-arr"></div><div style="text-align:right"><div class="vi-iata">CDG</div><div class="vi-time dt">06:35</div></div></div>
+        </div>
+        <div class="voo-item">
+          <div class="vi-header"><span class="vi-airline">Air France</span><span class="vi-num">AF 1234</span><span class="vi-status ok">✓ No horário</span></div>
+          <div class="vi-route"><div><div class="vi-iata">CDG</div><div class="vi-time">08:45</div></div><div class="vi-arr"></div><div style="text-align:right"><div class="vi-iata">AMS</div><div class="vi-time">10:10</div></div></div>
+        </div>
+        <div class="voo-item">
+          <div class="vi-header"><span class="vi-airline">Vueling</span><span class="vi-num">VY 8803</span><span class="vi-status ok">✓ No horário</span></div>
+          <div class="vi-route"><div><div class="vi-iata">AMS</div><div class="vi-time">11:20</div></div><div class="vi-arr"></div><div style="text-align:right"><div class="vi-iata">FCO</div><div class="vi-time">14:55</div></div></div>
+        </div>
+        <div class="voo-item">
+          <div class="vi-header"><span class="vi-airline">LATAM Airlines</span><span class="vi-num">LA 8085</span><span class="vi-status ok">✓ No horário</span></div>
+          <div class="vi-route"><div><div class="vi-iata">FCO</div><div class="vi-time">18:45</div></div><div class="vi-arr"></div><div style="text-align:right"><div class="vi-iata">GRU</div><div class="vi-time">04:10+1</div></div></div>
+        </div>
+        <div style="padding:10px 14px;"><div style="padding:8px 10px;background:var(--bg3);border-radius:var(--r);border:1px dashed var(--border2);text-align:center;cursor:pointer;font-size:11px;color:var(--text3);" onclick="setVooTab('buscar',document.querySelectorAll(\'.vp-tab\')[1])">+ Adicionar voo por e-mail, código ou busca</div></div>
+      </div>
+      <!-- BUSCAR VOOS -->
+      <div class="vp-section" id="vt-buscar">
+        <div class="vp-form">
+          <div style="font-size:11px;font-weight:500;color:var(--text);margin-bottom:10px;">Buscar voos disponíveis</div>
+          <div class="vf-row"><input class="vf-input" placeholder="Origem (ex: GRU)" value="GRU"/><input class="vf-input" placeholder="Destino (ex: CDG)" value="CDG"/></div>
+          <div class="vf-row"><input class="vf-input" type="date" value="2025-07-14"/><input class="vf-input" placeholder="Passageiros" value="1"/></div>
+          <button class="vf-btn" style="width:100%;margin-bottom:8px" onclick="showFlightResults()">Buscar voos</button>
+        </div>
+        <div class="airports-note">💡 Aeroportos próximos ao destino: <span onclick="showNotif('Orly (ORY)','30km de Paris · Ryanair, easyJet · geralmente mais barato')">Orly (ORY)</span>, <span onclick="showNotif('Beauvais (BVA)','85km de Paris · ônibus até Porte Maillot · muito mais barato')">Beauvais (BVA)</span></div>
+        <div class="search-results" id="flight-results" style="display:none">
+          <div class="flight-result best" onclick="showNotif('Voo selecionado!','LATAM LA8084 adicionado ao roteiro. Check-in vinculado ao Dia 1.')">
+            <div class="fr-header"><span class="fr-airline">LATAM Airlines</span><span class="fr-best">✦ Melhor custo-benefício</span><span class="fr-stops">Direto</span></div>
+            <div class="fr-route"><div class="fr-iata">GRU</div><div class="fr-time">10:20</div><div class="fr-arrow"></div><div class="fr-time">06:00+1</div><div class="fr-iata">CDG</div></div>
+            <div class="fr-bottom"><span class="fr-duration">11h40 · Direto</span><span class="fr-price">R$ 3.420</span></div>
+          </div>
+          <div class="flight-result" onclick="showNotif('Voo selecionado!','Air France AF447 adicionado ao roteiro.')">
+            <div class="fr-header"><span class="fr-airline">Air France</span><span class="fr-stops">Direto</span></div>
+            <div class="fr-route"><div class="fr-iata">GRU</div><div class="fr-time">23:55</div><div class="fr-arrow"></div><div class="fr-time">16:40+1</div><div class="fr-iata">CDG</div></div>
+            <div class="fr-bottom"><span class="fr-duration">12h45 · Direto</span><span class="fr-price">R$ 4.180</span></div>
+          </div>
+          <div class="flight-result" onclick="showNotif('Voo selecionado!','TAP TP084 adicionado.')">
+            <div class="fr-header"><span class="fr-airline">TAP Air Portugal</span><span class="fr-stops">1 parada · LIS</span></div>
+            <div class="fr-route"><div class="fr-iata">GRU</div><div class="fr-time">22:30</div><div class="fr-arrow"></div><div class="fr-time">14:20+1</div><div class="fr-iata">CDG</div></div>
+            <div class="fr-bottom"><span class="fr-duration">17h50 · Via Lisboa</span><span class="fr-price">R$ 2.890</span></div>
+          </div>
+          <div class="flight-result" onclick="showNotif('Orly selecionado!','Voo para Orly (ORY) · 30km de Paris. Transfer por RER C ou ônibus ~45min.')">
+            <div class="fr-header"><span class="fr-airline">Gol · via Orly (ORY)</span><span class="fr-stops">1 parada · GIG</span></div>
+            <div class="fr-route"><div class="fr-iata">GRU</div><div class="fr-time">08:00</div><div class="fr-arrow"></div><div class="fr-time">08:55+1</div><div class="fr-iata">ORY</div></div>
+            <div class="fr-bottom"><span class="fr-duration">26h55 · Via Rio</span><span class="fr-price">R$ 2.340 🔥</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="voo-detail">
+      <div class="vd-card">
+        <div class="vdc-top"><div class="vdc-logo">LA</div><div><div class="vdc-airline">LATAM Airlines</div><div class="vdc-num">LA 8084 · Boeing 787-9 · Econômica</div></div><div class="live-badge"><div class="live-dot"></div>Ao vivo</div></div>
+        <div class="vdc-route">
+          <div><div class="vdr-iata">GRU</div><div class="vdr-city">São Paulo · Guarulhos</div><div class="vdr-time">10:55</div><div class="vdr-orig">Previsto: 10:20</div><div class="vdr-new">Partiu +35min</div></div>
+          <div class="vdr-center"><div class="vdr-plane">✈</div><div class="vdr-dur">11h 40m</div></div>
+          <div style="text-align:right"><div class="vdr-iata">CDG</div><div class="vdr-city">Paris · Charles de Gaulle</div><div class="vdr-time">06:35</div><div class="vdr-orig">Previsto: 06:00</div><div class="vdr-new">Prev. +35min</div></div>
+        </div>
+        <div class="prog-section"><div class="prog-track"><div class="prog-fill" style="width:62%"></div><div class="prog-plane" style="left:59%">✈</div></div><div class="prog-labels"><span>GRU decolou 10:55</span><span>7h12 restantes</span><span>CDG 06:35</span></div></div>
+        <div class="vdc-grid"><div class="vdg"><div class="vdg-val">Terminal 3</div><div class="vdg-lbl">embarque GRU</div></div><div class="vdg"><div class="vdg-val">Terminal 2E</div><div class="vdg-lbl">chegada CDG</div></div><div class="vdg"><div class="vdg-val">Portão G23</div><div class="vdg-lbl">gate CDG</div></div><div class="vdg"><div class="vdg-val">30F</div><div class="vdg-lbl">seu assento</div></div></div>
+      </div>
+      <div class="alert-card">
+        <div class="ac-item warning"><div class="ac-icon">⚠</div><div class="ac-body"><div class="ac-title">Atraso de 35min</div><div class="ac-text">Chegada prevista 06:35 (Paris). Check-in no hotel ajustado para 12:05.</div></div></div>
+        <div class="ac-item info"><div class="ac-icon">ℹ</div><div class="ac-body"><div class="ac-title">RER B sugerido</div><div class="ac-text">Terminal 2E → Châtelet → Ⓜ L1 → Hotel Marais · ~55min · €12,10 · próximo: 07:18</div></div></div>
+        <div class="ac-item success"><div class="ac-icon">✓</div><div class="ac-body"><div class="ac-title">Roteiro ajustado automaticamente</div><div class="ac-text">Demais paradas do Dia 1 não afetadas.</div></div></div>
+      </div>
+      <div class="impact-card">
+        <div class="ic-header"><div class="ic-title">Impacto no roteiro</div><div class="ic-badge">✦ IA ajustou</div></div>
+        <div class="ic-row"><div class="ic-dot" style="background:var(--orange)"></div><div class="ic-info"><div class="ic-name">Check-in · Hotel Le Marais</div><div class="ic-sub">Dia 1 · parada 1</div></div><div class="ic-change" style="color:var(--orange)">12:00→12:05</div></div>
+        <div class="ic-row"><div class="ic-dot" style="background:var(--green)"></div><div class="ic-info"><div class="ic-name">Notre-Dame e demais paradas</div><div class="ic-sub">Dias 1–5 · inalteradas</div></div><div class="ic-change" style="color:var(--green)">sem impacto</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ GASTOS ═══ -->
+  <div class="content" id="screen-gastos">
+    <div style="max-width:900px;width:100%">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <div><div style="font-family:var(--serif);font-size:22px;color:var(--text)">Controle de gastos</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Europa 2025 · 14 jul – 2 ago</div></div>
+        <button style="padding:7px 14px;background:var(--accent);border:none;border-radius:var(--r);color:#1a1209;font-size:12px;font-weight:500;cursor:pointer" onclick="showNotif('Gasto adicionado!','Use a tela para registrar seus gastos por categoria.')">+ Registrar gasto</button>
+      </div>
+      <div class="gastos-grid">
+        <div class="gasto-card"><div class="gc-label">💰 Total gasto</div><div class="gc-val">€ 1.240</div><div class="gc-sub">de € 2.500 previsto</div><div class="gc-bar"><div class="gc-fill" style="width:49%;background:var(--accent)"></div></div></div>
+        <div class="gasto-card"><div class="gc-label">🚇 Transporte</div><div class="gc-val">€ 186</div><div class="gc-sub">de € 270 previsto</div><div class="gc-bar"><div class="gc-fill" style="width:69%;background:var(--blue)"></div></div></div>
+        <div class="gasto-card"><div class="gc-label">🍽 Alimentação</div><div class="gc-val">€ 520</div><div class="gc-sub">de € 750 previsto</div><div class="gc-bar"><div class="gc-fill" style="width:69%;background:var(--orange)"></div></div></div>
+        <div class="gasto-card"><div class="gc-label">🏛 Atrações</div><div class="gc-val">€ 284</div><div class="gc-sub">de € 400 previsto</div><div class="gc-bar"><div class="gc-fill" style="width:71%;background:var(--purple)"></div></div></div>
+        <div class="gasto-card"><div class="gc-label">🛍 Compras</div><div class="gc-val">€ 180</div><div class="gc-sub">de € 500 previsto</div><div class="gc-bar"><div class="gc-fill" style="width:36%;background:var(--pink)"></div></div></div>
+        <div class="gasto-card"><div class="gc-label">🏨 Hospedagem</div><div class="gc-val">€ 70</div><div class="gc-sub">pago antecipado</div><div class="gc-bar"><div class="gc-fill" style="width:100%;background:var(--green)"></div></div></div>
+        <div class="gasto-card"><div class="gc-label">📈 Saldo previsto</div><div class="gc-val" style="color:var(--green)">€ 1.260</div><div class="gc-sub">restante do orçamento</div><div class="gc-bar"><div class="gc-fill" style="width:50%;background:var(--green)"></div></div></div>
+        <div class="gasto-card"><div class="gc-label">📅 Gasto/dia</div><div class="gc-val">€ 177</div><div class="gc-sub">média dos últimos 7 dias</div><div class="gc-bar"><div class="gc-fill" style="width:70%;background:var(--accent)"></div></div></div>
+      </div>
+      <div class="gastos-body" style="margin-top:16px;">
+        <div class="chart-card">
+          <div class="chart-title">Distribuição por categoria</div>
+          <div class="donut-wrap">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#1e2119" stroke-width="18"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--orange)" stroke-width="18" stroke-dasharray="210 104" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--purple)" stroke-width="18" stroke-dasharray="115 199" stroke-dashoffset="-210" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--blue)" stroke-width="18" stroke-dasharray="75 239" stroke-dashoffset="-325" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--pink)" stroke-width="18" stroke-dasharray="73 241" stroke-dashoffset="-400" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--green)" stroke-width="18" stroke-dasharray="27 287" stroke-dashoffset="-473" transform="rotate(-90 60 60)"/>
+              <text x="60" y="56" text-anchor="middle" font-size="13" fill="#f0ede8" font-family="sans-serif" font-weight="500">€1.240</text>
+              <text x="60" y="70" text-anchor="middle" font-size="9" fill="#9e9b96" font-family="sans-serif">gasto</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="dl-item2"><div class="dl-dot2" style="background:var(--orange)"></div>Alimentação<span class="dl-pct">42%</span></div>
+              <div class="dl-item2"><div class="dl-dot2" style="background:var(--purple)"></div>Atrações<span class="dl-pct">23%</span></div>
+              <div class="dl-item2"><div class="dl-dot2" style="background:var(--blue)"></div>Transporte<span class="dl-pct">15%</span></div>
+              <div class="dl-item2"><div class="dl-dot2" style="background:var(--pink)"></div>Compras<span class="dl-pct">15%</span></div>
+              <div class="dl-item2"><div class="dl-dot2" style="background:var(--green)"></div>Hospedagem<span class="dl-pct">5%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="transactions">
+          <div class="tx-header"><div class="tx-title">Últimos lançamentos</div><button class="tx-add" onclick="showNotif('Novo gasto','Preencha os dados do gasto.')">+ Novo</button></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(167,139,250,.12)">🏛</div><div class="tx-info"><div class="tx-name">Musée du Louvre</div><div class="tx-meta">15 jul · Atração · Paris</div></div><span class="tx-amount neg">- €22</span></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(255,170,85,.12)">🍽</div><div class="tx-info"><div class="tx-name">Café Marly</div><div class="tx-meta">15 jul · Almoço · Paris</div></div><span class="tx-amount neg">- €34</span></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(74,158,255,.12)">🚇</div><div class="tx-info"><div class="tx-name">Carnet metrô 10x</div><div class="tx-meta">14 jul · Transporte · Paris</div></div><span class="tx-amount neg">- €17,35</span></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(167,139,250,.12)">🏛</div><div class="tx-info"><div class="tx-name">Musée d'Orsay</div><div class="tx-meta">15 jul · Atração · Paris</div></div><span class="tx-amount neg">- €16</span></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(255,107,107,.12)">🛍</div><div class="tx-info"><div class="tx-name">Galeries Lafayette</div><div class="tx-meta">16 jul · Compras · Paris</div></div><span class="tx-amount neg">- €85</span></div>
+          <div class="tx-item"><div class="tx-icon" style="background:rgba(78,207,138,.12)">💳</div><div class="tx-info"><div class="tx-name">Câmbio EUR recebido</div><div class="tx-meta">13 jul · Câmbio</div></div><span class="tx-amount pos">+ €500</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ DOCUMENTOS ═══ -->
+  <div class="content" id="screen-docs">
+    <div style="max-width:860px;width:100%">
+      <div class="docs-header">
+        <div><div class="docs-title">Documentos & Ingressos</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Passagens, reservas e ingressos vinculados às paradas</div></div>
+        <button class="docs-add" onclick="showNotif('Anexar documento','Arraste o arquivo ou escolha da galeria.')">+ Anexar</button>
+      </div>
+      <div style="font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">Passagens</div>
+      <div class="docs-grid">
+        <div class="doc-card"><div class="doc-preview" style="background:rgba(167,139,250,.08)">✈</div><div class="doc-body"><div class="doc-name">Passagem GRU→CDG</div><div class="doc-meta">LATAM · LA 8084 · 14 jul</div><span class="doc-tag" style="background:rgba(167,139,250,.1);color:var(--purple)">Ida</span></div></div>
+        <div class="doc-card"><div class="doc-preview" style="background:rgba(74,158,255,.08)">✈</div><div class="doc-body"><div class="doc-name">Passagem CDG→AMS</div><div class="doc-meta">Air France · AF 1234 · 19 jul</div><span class="doc-tag" style="background:rgba(74,158,255,.1);color:var(--blue)">Conexão</span></div></div>
+        <div class="doc-card"><div class="doc-preview" style="background:rgba(78,207,138,.08)">✈</div><div class="doc-body"><div class="doc-name">Passagem AMS→FCO</div><div class="doc-meta">Vueling · VY 8803 · 26 jul</div><span class="doc-tag" style="background:rgba(78,207,138,.1);color:var(--green)">Conexão</span></div></div>
+      </div>
+      <div style="font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;margin-top:20px;">Ingressos · Paris</div>
+      <div class="docs-grid">
+        <div class="doc-card"><div class="doc-preview" style="background:rgba(200,169,110,.08)">🗼</div><div class="doc-body"><div class="doc-name">Torre Eiffel · 2º andar</div><div class="doc-meta">16 jul · 10:00 · €29,40</div><span class="doc-tag" style="background:rgba(200,169,110,.1);color:var(--accent)">Pré-reservado</span></div></div>
+        <div class="doc-card"><div class="doc-preview" style="background:rgba(167,139,250,.08)">🖼</div><div class="doc-body"><div class="doc-name">Musée du Louvre</div><div class="doc-meta">15 jul · 09:00 · €22</div><span class="doc-tag" style="background:rgba(78,207,138,.1);color:var(--green)">✓ Confirmado</span></div></div>
+        <div class="doc-card"><div class="doc-preview" style="background:rgba(255,107,107,.08)">⛪</div><div class="doc-body"><div class="doc-name">Sainte-Chapelle</div><div class="doc-meta">14 jul · 16:00 · €13</div><span class="doc-tag" style="background:rgba(78,207,138,.1);color:var(--green)">✓ Confirmado</span></div></div>
+      </div>
+      <div style="font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;margin-top:20px;">Hospedagem</div>
+      <div class="docs-grid">
+        <div class="doc-card"><div class="doc-preview" style="background:rgba(74,158,255,.08)">🏨</div><div class="doc-body"><div class="doc-name">Hotel Le Marais</div><div class="doc-meta">14–18 jul · 4 noites · €280</div><span class="doc-tag" style="background:rgba(78,207,138,.1);color:var(--green)">✓ Pago</span></div></div>
+        <div class="doc-card"><div class="doc-preview" style="background:rgba(78,207,138,.08)">🏨</div><div class="doc-body"><div class="doc-name">Hotel Canal House</div><div class="doc-meta">19–25 jul · Amsterdã</div><span class="doc-tag" style="background:rgba(255,170,85,.1);color:var(--orange)">Pendente</span></div></div>
+        <div class="doc-upload" onclick="showNotif('Upload','Arraste ou selecione seu documento.')"><div class="du-icon">📎</div><div class="du-text">Arraste arquivos ou clique para anexar documentos à viagem</div><div class="du-types"><span class="du-type">PDF</span><span class="du-type">JPG/PNG</span><span class="du-type">QR Code</span><span class="du-type">E-ticket</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CALENDÁRIO ═══ -->
+  <div class="content" id="screen-calendario">
+    <div class="cal-layout">
+      <div class="cal-main">
+        <div class="cal-header">
+          <div class="cal-nav">
+            <button class="cal-nav-btn">‹</button>
+            <div class="cal-month">Julho 2025</div>
+            <button class="cal-nav-btn">›</button>
+          </div>
+          <div class="cal-view-btns">
+            <button class="cvb active">Mês</button>
+            <button class="cvb">Semana</button>
+          </div>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-days-header">
+            <div class="cdh">Dom</div><div class="cdh">Seg</div><div class="cdh">Ter</div><div class="cdh">Qua</div><div class="cdh">Qui</div><div class="cdh">Sex</div><div class="cdh">Sáb</div>
+          </div>
+          <div class="cal-days" id="cal-days"></div>
+        </div>
+      </div>
+      <div class="cal-sidebar">
+        <div class="cs-title">Julho · Eventos</div>
+        <div class="cs-event" style="border-left-color:var(--purple)"><div class="ce-name">✈ Voo GRU→CDG</div><div class="ce-time">14 jul · 10:20</div><div class="ce-loc">LATAM LA 8084</div></div>
+        <div class="cs-event" style="border-left-color:var(--d1)"><div class="ce-name">🏨 Check-in Paris</div><div class="ce-time">14 jul · 12:05</div><div class="ce-loc">Hotel Le Marais</div></div>
+        <div class="cs-event" style="border-left-color:var(--d1)"><div class="ce-name">Notre-Dame de Paris</div><div class="ce-time">14 jul · 14:00</div><div class="ce-loc">Île de la Cité</div></div>
+        <div class="cs-event" style="border-left-color:var(--d2)"><div class="ce-name">Musée du Louvre</div><div class="ce-time">15 jul · 09:00</div><div class="ce-loc">1er arrondissement</div></div>
+        <div class="cs-event" style="border-left-color:var(--d2)"><div class="ce-name">Musée d'Orsay</div><div class="ce-time">15 jul · 14:30</div><div class="ce-loc">7e arrondissement</div></div>
+        <div class="cs-event" style="border-left-color:var(--d3)"><div class="ce-name">🗼 Torre Eiffel</div><div class="ce-time">16 jul · 10:00</div><div class="ce-loc">Champ de Mars</div></div>
+        <div class="cs-event" style="border-left-color:var(--d4)"><div class="ce-name">Sacré-Cœur</div><div class="ce-time">17 jul · 10:00</div><div class="ce-loc">Montmartre</div></div>
+        <div class="cs-event" style="border-left-color:var(--d5)"><div class="ce-name">✈ Voo CDG→AMS</div><div class="ce-time">19 jul · 08:45</div><div class="ce-loc">Air France AF1234</div></div>
+        <div class="cs-event" style="border-left-color:#888"><div class="ce-name">🇳🇱 Amsterdã</div><div class="ce-time">19–25 jul</div><div class="ce-loc">Canal House Hotel</div></div>
+        <div class="cs-event" style="border-left-color:#888"><div class="ce-name">🇮🇹 Roma</div><div class="ce-time">26 jul – 2 ago</div><div class="ce-loc">Hotel Colosseo</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ EXPORTAR ═══ -->
+  <div class="content" id="screen-exportar">
+    <div style="max-width:760px;width:100%">
+      <div class="exp-title">Exportar roteiro</div>
+      <div class="exp-sub">Europa 2025 · Paris → Amsterdã → Roma · 14 jul – 2 ago</div>
+      <div class="exp-grid" style="margin-top:18px">
+        <div class="exp-card highlight" onclick="showNotif('PDF gerado!','Roteiro com mapas, transportes e ingressos. Verifique downloads.')"><div class="ec-icon">📄</div><div class="ec-name">PDF completo</div><div class="ec-desc">Roteiro dia a dia, mapas, transportes e horários. Funciona offline.</div><span style="font-size:10px;background:rgba(200,169,110,.1);color:var(--accent);padding:2px 8px;border-radius:5px;border:1px solid rgba(200,169,110,.2);display:inline-block;margin-top:6px">Mais popular</span></div>
+        <div class="exp-card" onclick="showNotif('Google Maps','Paradas exportadas como lista salva.')"><div class="ec-icon">🗺</div><div class="ec-name">Google Maps</div><div class="ec-desc">Exporta todas as paradas como lista no seu Google Maps.</div></div>
+        <div class="exp-card" onclick="showNotif('Calendário','Eventos adicionados com horários e endereços.')"><div class="ec-icon">📅</div><div class="ec-name">Calendário</div><div class="ec-desc">Cada parada vira um evento no Google ou Apple Calendar.</div></div>
+        <div class="exp-card" onclick="showNotif('Planilha gerada!','Excel com gastos, horários e distâncias.')"><div class="ec-icon">📊</div><div class="ec-name">Planilha Excel</div><div class="ec-desc">Custos, horários e distâncias para controle financeiro.</div></div>
+        <div class="exp-card" onclick="showNotif('QR Code','Compartilhe o QR com outros viajantes.')"><div class="ec-icon">◼</div><div class="ec-name">QR Code</div><div class="ec-desc">QR para compartilhar facilmente o roteiro completo.</div></div>
+        <div class="exp-card" onclick="showNotif('Pronto para imprimir!','Versão otimizada para impressão.')"><div class="ec-icon">🖨</div><div class="ec-name">Imprimir</div><div class="ec-desc">Versão para impressão, ideal para viagens sem internet.</div></div>
+      </div>
+      <div class="share-sec" style="margin-top:14px">
+        <div class="ss-title">Compartilhar com companheiros de viagem</div>
+        <div class="share-btns">
+          <div class="sb" onclick="showNotif('WhatsApp','Link copiado!')"><div class="sb-icon">💬</div><div class="sb-name">WhatsApp</div></div>
+          <div class="sb" onclick="showNotif('E-mail','Link copiado!')"><div class="sb-icon">✉</div><div class="sb-name">E-mail</div></div>
+          <div class="sb" onclick="showNotif('Instagram','Link copiado!')"><div class="sb-icon">📸</div><div class="sb-name">Instagram</div></div>
+        </div>
+        <div class="link-row"><input class="link-input" value="rotacerta.app/r/europa-jul25-xyz" readonly/><button class="copy-btn" id="copy-btn" onclick="copyLink()">Copiar link</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIF -->
+<div class="notification" id="notif"><div class="notif-icon" id="ni">✓</div><div><div class="notif-title" id="nt">Título</div><div class="notif-text" id="ntx">Texto</div></div><div class="notif-close" onclick="hideNotif()">✕</div></div>
+
+<!-- MODAL EDITAR HORÁRIO -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-title">✏ Editar parada</div>
+    <div class="modal-field"><div class="modal-label">Local</div><input class="modal-input" id="m-local" value=""/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="modal-field"><div class="modal-label">Horário de chegada</div><input class="modal-input" id="m-hora" type="time" value=""/></div>
+      <div class="modal-field"><div class="modal-label">Duração (minutos)</div><input class="modal-input" id="m-dur" type="number" value="" placeholder="90"/></div>
+    </div>
+    <div class="modal-field"><div class="modal-label">Tempo de deslocamento até próxima parada (min)</div><input class="modal-input" type="number" placeholder="ex: 15" id="m-transit"/></div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancelar</button>
+      <button class="modal-btn save" onclick="saveModal()">Salvar alterações</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// NAVEGAÇÃO
+const screenTitles={roteiro:'Roteiro · Paris → Amsterdã → Roma',ia:'Assistente IA',voo:'Voos',gastos:'Controle de Gastos',docs:'Documentos & Ingressos',calendario:'Calendário',exportar:'Exportar'};
+function showScreen(id){
+  document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tb-title').textContent=screenTitles[id]||id;
+  const navItems=document.querySelectorAll('.nav-item');
+  const order=['roteiro','ia','voo','gastos','docs','calendario','exportar'];
+  const idx=order.indexOf(id);
+  if(idx>=0)navItems[idx].classList.add('active');
+}
+
+// ROTEIRO — visão dias/geral
+function setView(v){
+  document.getElementById('vt-dias').classList.toggle('active',v==='dias');
+  document.getElementById('vt-geral').classList.toggle('active',v==='geral');
+  document.getElementById('day-tabs-wrap').style.display=v==='dias'?'flex':'none';
+  if(v==='geral'){
+    document.querySelectorAll('.dl').forEach(d=>d.classList.remove('visible'));
+    document.getElementById('dl-geral').classList.add('visible');
+    document.getElementById('map-sel').value='geral';
+    syncMapDay('geral');
+  } else {
+    showDay(0,document.querySelector('.dt'));
+  }
+}
+
+function showDay(i,el,mapOnly){
+  i=parseInt(i);
+  if(!mapOnly){
+    document.querySelectorAll('.dl').forEach((d,idx)=>d.classList.toggle('visible',idx===i&&d.id!=='dl-geral'));
+    document.getElementById('dl-geral').classList.remove('visible');
+    document.querySelectorAll('.dt').forEach((t,idx)=>{
+      const colors=[null,'var(--d1)','var(--d2)','var(--d3)','var(--d4)','var(--d5)'];
+      const bgs=['','rgba(74,158,255,.1)','rgba(167,139,250,.1)','rgba(78,207,138,.1)','rgba(255,107,107,.1)','rgba(255,170,85,.1)'];
+      if(idx===i){t.style.color=colors[i+1];t.style.borderColor=colors[i+1];t.style.background=bgs[i+1];}
+      else{t.style.color='';t.style.borderColor='transparent';t.style.background='';}
+    });
+    document.getElementById('map-sel').value=i;
+  }
+  syncMapDay(i);
+}
+
+function syncMapDay(v){
+  const ids=['0','1','2','3','4','geral'];
+  ids.forEach(id=>{
+    const r=document.getElementById('r'+id)||document.getElementById('r-geral');
+    const p=document.getElementById('pins-'+id);
+    const rEl=id==='geral'?document.getElementById('r-geral'):document.getElementById('r'+id);
+    if(rEl)rEl.style.display=(id===String(v)||( id==='geral'&&v==='geral'))?'':'none';
+    if(p)p.style.display=(id===String(v)||(id==='geral'&&v==='geral'))?'':'none';
+  });
+}
+
+// MODAL TRANSPORT
+function toggleModal(el){el.classList.toggle('on');}
+
+// VOO TABS
+function setVooTab(id,el){
+  document.querySelectorAll('.vp-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.vp-section').forEach(s=>s.classList.remove('visible'));
+  document.getElementById('vt-'+id).classList.add('visible');
+}
+function showFlightResults(){document.getElementById('flight-results').style.display='flex';}
+
+// IA
+const iaResp={
+  'Planejar Amsterdã — 4 dias':'Ótimo! Para 4 dias em Amsterdã, sugiro:\n\nDia 1: Chegada + Anne Frank + Rijksmuseum\nDia 2: Van Gogh + Mercado Albert Cuyp + Jordaan\nDia 3: Canal tour + NEMO + Vondelpark\nDia 4: Keukenhof (tulipas) + partida\n\nComeço e fim sempre no hotel. Transportes preferidos: bicicleta e bonde.',
+  'Melhor horário Torre Eiffel?':'Recomendo 09:00 (abertura) — filas 60% menores. Compre online com antecedência (€29,40). O pôr do sol às 21:30 é lindo mas a fila dispara.',
+  'Otimizar para quem não quer metrô':'Sem problema! Para Paris sem metrô:\n\n• A pé: Notre-Dame → Sainte-Chapelle → Marais (tudo a menos de 20min)\n• Uber/táxi: R$20–35 por trecho\n• Ônibus turístico: cobertura ampla\n• Bike (Vélib\'): barata, muitas estações\n\nAjustarei as rotas do mapa automaticamente.',
+  'Sugerir roteiro Roma 3 dias':'Roma em 3 dias, começando e terminando no hotel:\n\nDia 1: 🏨→Coliseu→Fórum→Trastevere→🏨\nDia 2: 🏨→Vaticano→Museus→Piazza Navona→🏨\nDia 3: 🏨→Trevi→Pantheon→Espanhola→🏨\n\nTodo no centro histórico — metro mal precisa!',
+};
+function sendIA(txt){
+  const inp=document.getElementById('ia-input');
+  const msg=txt||inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+  const c=document.getElementById('ia-msgs');
+  c.innerHTML+=`<div class="msg user" style="animation:none"><div class="msg-avatar">👤</div><div class="msg-bubble">${msg}</div></div>`;
+  const r=iaResp[msg]||'Com base na sua viagem Europa 2025 (Paris→Amsterdã→Roma) e preferências (cultura, gastronomia, moderado), posso planejar qualquer trecho. O que quer detalhar?';
+  setTimeout(()=>{c.innerHTML+=`<div class="msg ai" style="animation:none"><div class="msg-avatar">✦</div><div><div class="msg-bubble" style="white-space:pre-line">${r}</div></div></div>`;c.scrollTop=c.scrollHeight;},500);
+  c.scrollTop=c.scrollHeight;
+}
+document.getElementById('ia-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendIA();}});
+document.querySelectorAll('.ps-chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+function updateBudget(k,v,color,max){
+  document.getElementById('bv-'+k).textContent=(k==='transp'?'€':'€')+v;
+  document.getElementById('bf-'+k).style.width=(v/max*100)+'%';
+}
+
+// CALENDÁRIO
+(function buildCal(){
+  const days=['','','','','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31'];
+  const events={
+    14:[{label:'✈ GRU→CDG',c:'var(--purple)'},{label:'Check-in Paris',c:'var(--d1)'}],
+    15:[{label:'Louvre',c:'var(--d2)'},{label:'Orsay',c:'var(--d2)'}],
+    16:[{label:'Torre Eiffel',c:'var(--d3)'},{label:'Galeries',c:'var(--d3)'}],
+    17:[{label:'Montmartre',c:'var(--d4)'}],
+    18:[{label:'Pompidou',c:'var(--d5)'},{label:'✈ CDG→AMS',c:'var(--purple)'}],
+    19:[{label:'🇳🇱 Amsterdã',c:'#4a9eff'}],
+    26:[{label:'🇮🇹 Roma',c:'#ff6b6b'}],
+  };
+  const el=document.getElementById('cal-days');
+  days.forEach((d,i)=>{
+    const div=document.createElement('div');
+    div.className='cal-day'+(d===''?' other-month':'')+(d==='14'?' today has-event':'');
+    if(d&&events[parseInt(d)])div.classList.add('has-event');
+    let html=`<div class="cal-day-num">${d||''}</div>`;
+    if(d&&events[parseInt(d)]){events[parseInt(d)].forEach(e=>{html+=`<div class="cal-event" style="background:${e.c}22;color:${e.c}">${e.label}</div>`;});}
+    div.innerHTML=html;
+    el.appendChild(div);
+  });
+})();
+
+// NOTIF
+let nt;
+function showNotif(title,text,icon='✓'){
+  clearTimeout(nt);
+  document.getElementById('nt').textContent=title;
+  document.getElementById('ntx').textContent=text;
+  document.getElementById('ni').textContent=icon;
+  document.getElementById('notif').classList.add('show');
+  nt=setTimeout(hideNotif,4000);
+}
+function hideNotif(){document.getElementById('notif').classList.remove('show');}
+
+// MODAL EDITAR
+function showModal(local='',hora='',dur=''){
+  document.getElementById('m-local').value=local;
+  document.getElementById('m-hora').value=hora;
+  document.getElementById('m-dur').value=dur;
+  document.getElementById('m-transit').value='';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+function saveModal(){
+  const l=document.getElementById('m-local').value;
+  const h=document.getElementById('m-hora').value;
+  const d=document.getElementById('m-dur').value;
+  closeModal();
+  showNotif('Horário atualizado!',`${l} · ${h} · ${d}min. Transportes recalculados automaticamente.`);
+}
+
+// COPY
+function copyLink(){
+  const b=document.getElementById('copy-btn');
+  b.textContent='✓ Copiado!';b.classList.add('copied');
+  setTimeout(()=>{b.textContent='Copiar link';b.classList.remove('copied');},2000);
+}
+
+// init
+showScreen('roteiro');
+showDay(0,null,true);
+document.querySelector('.dt').style.color='var(--d1)';
+document.querySelector('.dt').style.borderColor='var(--d1)';
+document.querySelector('.dt').style.background='rgba(74,158,255,.1)';
+setTimeout(()=>showNotif('⚠ Voo LA 8084 com atraso','Chegada prevista 06:35. Roteiro ajustado.','⚠'),1500);
+</script>
+</body>
+</html>
